@@ -16,7 +16,7 @@ This module was part of [mage-os/module-seo](https://github.com/mage-os-lab/modu
 | `/llms-full.txt` | Extended: the above plus social profiles, full category tree, every FAQ of the selected groups | Off |
 | `/llms.jsonl` | NDJSON, one compact JSON-LD `Product` node per line | Off |
 | `robots.txt` additions | `Disallow: /` groups for the AI crawlers you choose, out of 14 known ones | Off |
-| `robots.txt` content signals | A `Content-Signal` line ([contentsignals.org](https://contentsignals.org/)) in a `User-agent: *` group of its own: `search`, `ai-input`, `ai-train`, each yes, no or not stated | Off |
+| `robots.txt` content signals | A `Content-Signal` line ([contentsignals.org](https://contentsignals.org/)) in the store's `User-agent: *` group: `search`, `ai-input`, `ai-train`, each yes, no or not stated | Off |
 
 - **Pre-generated, never built by a web request.** The documents are written to files (by default
   `var/mageos_aeo/`) and served from there. A change that affects them queues a rebuild on
@@ -81,8 +81,11 @@ them to appear; to build them straight away, run `bin/magento seo:rebuild -g llm
 | Feed Storage | Where the pre-generated feeds are written | *(empty — `var/mageos_aeo`)* |
 | AI Crawler robots.txt | Append directives, disallow list, append content signals, `search` / `ai-input` / `ai-train` | **No** / CCBot,Bytespider / **No** / yes / yes / no |
 
-Crawlers combine every group that names them, so the content signal's own `User-agent: *` group
-leaves the store's `User-agent: *` rules as they are.
+The `Content-Signal` line goes into the store's first `User-agent: *` group, after its
+`User-agent` lines. A robots.txt without one gets a `User-agent: *` group with only that line;
+crawlers combine every group that names them, so no rule changes. Crawlers with a group of their
+own (the disallowed AI crawlers, or a store's `Googlebot` group) follow that group and do not see
+the signal.
 
 Changing the AI crawler settings purges every store view's robots.txt from the page cache, once
 the save is committed; core caches it under `robots_<store ID>`.

@@ -17,9 +17,9 @@ use MageOS\Aeo\Model\Config\Source\AiBots;
  * it from every rule in the store's "User-agent: *" group. Disabled by default; appends nothing
  * when disabled so the store's robots.txt is unchanged.
  *
- * Also appends a Content-Signal line (contentsignals.org) in a "User-agent: *" group of its own.
- * Crawlers combine every group that names them, so the store's own "User-agent: *" rules still
- * apply. Disabled by default too.
+ * Also adds a Content-Signal line (contentsignals.org) to the store's first "User-agent: *" group,
+ * or, when it has none, appends one with only that line. Crawlers with a group of their own follow
+ * that group and do not see the signal. Disabled by default too.
  */
 class AppendAiDirectivesPlugin
 {
@@ -42,12 +42,28 @@ class AppendAiDirectivesPlugin
      */
     public function afterGetData(Robots $subject, ?string $result): string
     {
-        $blocks = array_filter([$this->buildAiDirectives(), $this->buildContentSignal()]);
-        if ($blocks === []) {
-            return $result ?? '';
+        $result = $result ?? '';
+        $signalGroup = '';
+        $signal = $this->buildContentSignal();
+        if ($signal !== '') {
+            $withSignal = $this->addToWildcardGroup($result, $signal);
+            if ($withSignal === null) {
+                $signalGroup = implode("\n", [
+                    '# Content signals (managed by MageOS_Aeo), see https://contentsignals.org/',
+                    'User-agent: *',
+                    $signal,
+                ]);
+            } else {
+                $result = $withSignal;
+            }
         }
 
-        return rtrim($result ?? '') . "\n\n" . implode("\n\n", $blocks) . "\n";
+        $blocks = array_filter([$this->buildAiDirectives(), $signalGroup]);
+        if ($blocks === []) {
+            return $result;
+        }
+
+        return rtrim($result) . "\n\n" . implode("\n\n", $blocks) . "\n";
     }
 
     /**
@@ -83,7 +99,7 @@ class AppendAiDirectivesPlugin
     }
 
     /**
-     * Build the content signal group, or an empty string when disabled or no signal is set.
+     * Build the Content-Signal line, or an empty string when disabled or no signal is set.
      *
      * @return string
      */
@@ -98,14 +114,26 @@ class AppendAiDirectivesPlugin
             $signals[] = "{$signal}={$value}";
         }
 
-        if ($signals === []) {
-            return '';
-        }
+        return $signals === [] ? '' : 'Content-Signal: ' . implode(', ', $signals);
+    }
 
-        return implode("\n", [
-            '# Content signals (managed by MageOS_Aeo), see https://contentsignals.org/',
-            'User-agent: *',
-            'Content-Signal: ' . implode(', ', $signals),
-        ]);
+    /**
+     * Add the line after the User-agent lines of the first "User-agent: *" group, or null without one.
+     *
+     * @param string $robots
+     * @param string $line
+     * @return string|null
+     */
+    private function addToWildcardGroup(string $robots, string $line): ?string
+    {
+        $result = preg_replace_callback(
+            '/^[ \t]*user-agent[ \t]*:[ \t]*\*[ \t]*\r?$(?:\n[ \t]*user-agent[ \t]*:[^\n]*)*/im',
+            static fn (array $match): string => $match[0] . "\n" . $line,
+            $robots,
+            1,
+            $count
+        );
+
+        return $count === 1 ? $result : null;
     }
 }

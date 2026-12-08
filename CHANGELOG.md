@@ -16,12 +16,12 @@ before 2026-10-02. Its history up to then is kept in that repository.
 
 - **Content signals in `robots.txt`** ([#13](https://github.com/mage-os/module-aeo/issues/13)).
   **Append Content Signals** (AI Crawler robots.txt Directives, default No) adds a
-  `Content-Signal` line ([contentsignals.org](https://contentsignals.org/)) in a `User-agent: *`
-  group of its own, after the AI crawler groups. **Search**, **AI Input** and **AI Training** are
-  each Yes, No or Not Stated (left out); defaults `search=yes, ai-input=yes, ai-train=no`
-  (`mageos_aeo/ai_robots/content_signal_*`). Crawlers combine every group that names them, so the
-  store's own `User-agent: *` rules are unchanged. Like the other settings of the group, a change
-  purges every store view's robots.txt.
+  `Content-Signal` line ([contentsignals.org](https://contentsignals.org/)) to the store's first
+  `User-agent: *` group, or, without one, a `User-agent: *` group with only that line after the
+  AI crawler groups. **Search Engines**, **AI Input** and **AI Training** are each Yes, No or Not
+  Stated (left out); defaults `search=yes, ai-input=yes, ai-train=no`
+  (`mageos_aeo/ai_robots/content_signal_*`). Crawlers with a group of their own do not see the
+  signal. Like the other settings of the group, a change purges every store view's robots.txt.
 
 ## [1.1.2] 2026-10-29
 

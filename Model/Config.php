@@ -210,7 +210,7 @@ class Config
     {
         $signals = [];
         foreach (self::CONTENT_SIGNALS as $signal => $path) {
-            $value = (string) $this->scopeConfig->getValue($path, ScopeInterface::SCOPE_STORE);
+            $value = $this->scopeConfig->getValue($path, ScopeInterface::SCOPE_STORE);
             if ($value === 'yes' || $value === 'no') {
                 $signals[$signal] = $value;
             }

@@ -93,12 +93,12 @@ Crawlers not selected keep following your standard "User-agent: *" rules.</comme
                 <field id="content_signal_enabled" translate="label comment" type="select"
                        sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Append Content Signals</label>
-                    <comment>Add a "Content-Signal" line to robots.txt, in a "User-agent: *" group of its own, that states how crawlers may use the store's content (contentsignals.org). A use left Not Stated is left out.</comment>
+                    <comment>Add a "Content-Signal" line to robots.txt that states how crawlers may use the store's content (contentsignals.org). It goes into your first "User-agent: *" group, or into one of its own when there is none. A use left Not Stated is left out.</comment>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                 </field>
                 <field id="content_signal_search" translate="label comment" type="select"
                        sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
-                    <label>Search</label>
+                    <label>Search Engines</label>
                     <comment>Building a search index and showing links and short excerpts in search results. AI-generated search summaries are ai-input.</comment>
                     <source_model>MageOS\Aeo\Model\Config\Source\ContentSignal</source_model>
                     <depends><field id="content_signal_enabled">1</field></depends>

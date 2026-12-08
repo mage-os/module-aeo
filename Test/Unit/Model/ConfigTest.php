@@ -105,7 +105,14 @@ class ConfigTest extends TestCase
         ]);
 
         $this->assertSame(['search' => 'yes', 'ai-train' => 'no'], $config->getContentSignals());
-        $this->assertSame([Config::XML_CONTENT_SIGNAL_AI_TRAIN, ScopeInterface::SCOPE_STORE, null], end($this->reads));
+        $this->assertSame(
+            [
+                [Config::XML_CONTENT_SIGNAL_SEARCH, ScopeInterface::SCOPE_STORE, null],
+                [Config::XML_CONTENT_SIGNAL_AI_INPUT, ScopeInterface::SCOPE_STORE, null],
+                [Config::XML_CONTENT_SIGNAL_AI_TRAIN, ScopeInterface::SCOPE_STORE, null],
+            ],
+            $this->reads
+        );
         $this->assertSame([], $this->config([Config::XML_CONTENT_SIGNAL_SEARCH => 'maybe'])->getContentSignals());
         $this->assertSame([], $this->config([])->getContentSignals());
     }
