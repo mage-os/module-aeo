@@ -63,6 +63,12 @@ class ConfigTest extends TestCase
                 [],
                 [ScopeInterface::SCOPE_STORE, null],
             ],
+            'content signal' => [
+                'isContentSignalEnabled',
+                Config::XML_CONTENT_SIGNAL_ENABLED,
+                [],
+                [ScopeInterface::SCOPE_STORE, null],
+            ],
         ];
     }
 
@@ -88,6 +94,20 @@ class ConfigTest extends TestCase
         );
         $this->assertSame([$path, ScopeInterface::SCOPE_STORE, null], end($this->reads));
         $this->assertSame([], $this->config([])->getAiDisallowedBots());
+    }
+
+    public function testTheContentSignalsAreTheSetOnesInRobotsTxtOrder(): void
+    {
+        $config = $this->config([
+            Config::XML_CONTENT_SIGNAL_AI_TRAIN => 'no',
+            Config::XML_CONTENT_SIGNAL_AI_INPUT => '',
+            Config::XML_CONTENT_SIGNAL_SEARCH   => 'yes',
+        ]);
+
+        $this->assertSame(['search' => 'yes', 'ai-train' => 'no'], $config->getContentSignals());
+        $this->assertSame([Config::XML_CONTENT_SIGNAL_AI_TRAIN, ScopeInterface::SCOPE_STORE, null], end($this->reads));
+        $this->assertSame([], $this->config([Config::XML_CONTENT_SIGNAL_SEARCH => 'maybe'])->getContentSignals());
+        $this->assertSame([], $this->config([])->getContentSignals());
     }
 
     /**

@@ -17,6 +17,10 @@
             <ai_robots>
                 <enabled>0</enabled>
                 <disallowed>CCBot,Bytespider</disallowed>
+                <content_signal_enabled>0</content_signal_enabled>
+                <content_signal_search>yes</content_signal_search>
+                <content_signal_ai_input>yes</content_signal_ai_input>
+                <content_signal_ai_train>no</content_signal_ai_train>
             </ai_robots>
         </mageos_aeo>
     </default>

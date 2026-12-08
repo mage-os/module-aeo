@@ -86,4 +86,60 @@ class AppendAiDirectivesPluginTest extends TestCase
         $this->assertStringContainsString('User-agent: CCBot', $result);
         $this->assertStringEndsWith("\n", $result);
     }
+
+    public function testContentSignalIsEmptyWhenDisabled(): void
+    {
+        $config = $this->createMock(Config::class);
+        $config->method('isContentSignalEnabled')->willReturn(false);
+        $config->expects($this->never())->method('getContentSignals');
+
+        $this->assertSame('', $this->plugin($config)->buildContentSignal());
+    }
+
+    public function testContentSignalIsEmptyWhenNoSignalIsSet(): void
+    {
+        $this->config->method('isContentSignalEnabled')->willReturn(true);
+        $this->config->method('getContentSignals')->willReturn([]);
+
+        $this->assertSame('', $this->plugin->buildContentSignal());
+    }
+
+    public function testContentSignalIsAWildcardGroupWithTheSetSignals(): void
+    {
+        $this->config->method('isContentSignalEnabled')->willReturn(true);
+        $this->config->method('getContentSignals')->willReturn(['search' => 'yes', 'ai-train' => 'no']);
+
+        $this->assertMatchesRegularExpression(
+            '/^# .*contentsignals\.org.*\nUser-agent: \*\nContent-Signal: search=yes, ai-train=no$/',
+            $this->plugin->buildContentSignal()
+        );
+    }
+
+    public function testAfterGetDataAppendsTheContentSignalAfterTheAiDirectives(): void
+    {
+        $this->config->method('isAiRobotsEnabled')->willReturn(true);
+        $this->config->method('getAiDisallowedBots')->willReturn(['CCBot']);
+        $this->config->method('isContentSignalEnabled')->willReturn(true);
+        $this->config->method('getContentSignals')->willReturn(['ai-train' => 'no']);
+        $robots = $this->createStub(\Magento\Robots\Model\Robots::class);
+
+        $result = $this->plugin->afterGetData($robots, "User-agent: *\nAllow: /");
+
+        $this->assertStringStartsWith("User-agent: *\nAllow: /\n\n# AI crawlers", $result);
+        $this->assertStringContainsString("Disallow: /\n\n# Content signals", $result);
+        $this->assertStringEndsWith("User-agent: *\nContent-Signal: ai-train=no\n", $result);
+    }
+
+    public function testAfterGetDataAppendsTheContentSignalAlone(): void
+    {
+        $this->config->method('isAiRobotsEnabled')->willReturn(false);
+        $this->config->method('isContentSignalEnabled')->willReturn(true);
+        $this->config->method('getContentSignals')->willReturn(['search' => 'yes']);
+        $robots = $this->createStub(\Magento\Robots\Model\Robots::class);
+
+        $result = $this->plugin->afterGetData($robots, 'Existing');
+
+        $this->assertStringStartsWith("Existing\n\n# Content signals", $result);
+        $this->assertStringNotContainsString('AI crawlers', $result);
+    }
 }

@@ -16,6 +16,10 @@ use MageOS\Aeo\Model\Config\Source\AiBots;
  * its most specific User-agent group, so giving an allowed bot an "Allow: /" group would exempt
  * it from every rule in the store's "User-agent: *" group. Disabled by default; appends nothing
  * when disabled so the store's robots.txt is unchanged.
+ *
+ * Also appends a Content-Signal line (contentsignals.org) in a "User-agent: *" group of its own.
+ * Crawlers combine every group that names them, so the store's own "User-agent: *" rules still
+ * apply. Disabled by default too.
  */
 class AppendAiDirectivesPlugin
 {
@@ -38,12 +42,12 @@ class AppendAiDirectivesPlugin
      */
     public function afterGetData(Robots $subject, ?string $result): string
     {
-        $directives = $this->buildAiDirectives();
-        if ($directives === '') {
+        $blocks = array_filter([$this->buildAiDirectives(), $this->buildContentSignal()]);
+        if ($blocks === []) {
             return $result ?? '';
         }
 
-        return rtrim($result ?? '') . "\n\n" . $directives . "\n";
+        return rtrim($result ?? '') . "\n\n" . implode("\n\n", $blocks) . "\n";
     }
 
     /**
@@ -76,5 +80,32 @@ class AppendAiDirectivesPlugin
         }
 
         return trim(implode("\n", $blocks));
+    }
+
+    /**
+     * Build the content signal group, or an empty string when disabled or no signal is set.
+     *
+     * @return string
+     */
+    public function buildContentSignal(): string
+    {
+        if (!$this->aeoConfig->isContentSignalEnabled()) {
+            return '';
+        }
+
+        $signals = [];
+        foreach ($this->aeoConfig->getContentSignals() as $signal => $value) {
+            $signals[] = "{$signal}={$value}";
+        }
+
+        if ($signals === []) {
+            return '';
+        }
+
+        return implode("\n", [
+            '# Content signals (managed by MageOS_Aeo), see https://contentsignals.org/',
+            'User-agent: *',
+            'Content-Signal: ' . implode(', ', $signals),
+        ]);
     }
 }
