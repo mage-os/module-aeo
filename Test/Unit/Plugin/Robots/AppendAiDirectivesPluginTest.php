@@ -154,7 +154,7 @@ class AppendAiDirectivesPluginTest extends TestCase
             ],
             'windows line endings' => [
                 "User-agent: *\r\nDisallow: /a/\r\n",
-                "User-agent: *\r\nContent-Signal: ai-train=no\nDisallow: /a/\r\n",
+                "User-agent: *\r\nContent-Signal: ai-train=no\r\nDisallow: /a/\r\n",
             ],
         ];
     }

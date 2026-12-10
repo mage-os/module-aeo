@@ -128,7 +128,8 @@ class AppendAiDirectivesPlugin
     {
         $result = preg_replace_callback(
             '/^[ \t]*user-agent[ \t]*:[ \t]*\*[ \t]*\r?$(?:\n[ \t]*user-agent[ \t]*:[^\n]*)*/im',
-            static fn (array $match): string => $match[0] . "\n" . $line,
+            static fn (array $match): string => $match[0] . "\n" . $line
+                . (str_ends_with($match[0], "\r") ? "\r" : ''),
             $robots,
             1,
             $count
