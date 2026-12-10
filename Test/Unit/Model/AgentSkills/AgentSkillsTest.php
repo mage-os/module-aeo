@@ -1,0 +1,274 @@
+<?php
+
+declare(strict_types=1);
+
+namespace MageOS\Aeo\Test\Unit\Model\AgentSkills;
+
+use Magento\Framework\App\Config\ScopeConfigInterface;
+use Magento\Framework\Filesystem\Driver\File;
+use Magento\Framework\Module\Dir\Reader;
+use Magento\Framework\Module\Manager as ModuleManager;
+use Magento\Framework\UrlInterface;
+use Magento\Store\Model\ScopeInterface;
+use Magento\Store\Model\Store;
+use MageOS\Aeo\Model\AgentSkills\AgentSkills;
+use MageOS\Aeo\Model\Config;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The agent skills rendered from the real templates, and the discovery index of those bytes.
+ */
+class AgentSkillsTest extends TestCase
+{
+    private const MODULE_DIR = __DIR__ . '/../../../../';
+
+    private const BASE_URL = 'https://shop.example.test/';
+
+    private const GRAPHQL_BASE = 'https://example.test/';
+
+    /**
+     * @var Reader&MockObject
+     */
+    private Reader $reader;
+
+    /**
+     * @var ModuleManager&MockObject
+     */
+    private ModuleManager $moduleManager;
+
+    /**
+     * @var Config&MockObject
+     */
+    private Config $aeoConfig;
+
+    /**
+     * @var ScopeConfigInterface&MockObject
+     */
+    private ScopeConfigInterface $scopeConfig;
+
+    protected function setUp(): void
+    {
+        $this->reader = $this->createMock(Reader::class);
+        $this->reader->expects($this->atLeastOnce())
+            ->method('getModuleDir')
+            ->with('', 'MageOS_Aeo')
+            ->willReturn(self::MODULE_DIR);
+    }
+
+    /**
+     * GraphQL on, and the contact module on when a test reads the contact page.
+     *
+     * @param bool $contact
+     * @return void
+     */
+    private function graphQlOn(bool $contact = true): void
+    {
+        $this->moduleManager = $this->createMock(ModuleManager::class);
+        $this->moduleManager->expects($this->atLeastOnce())->method('isEnabled')->willReturnCallback(
+            static fn (string $module): bool => $module === 'Magento_GraphQl'
+                || ($contact && $module === 'Magento_Contact')
+        );
+    }
+
+    /**
+     * No llms.txt line and no contact line.
+     *
+     * @param bool $contactModule
+     * @return void
+     */
+    private function pagesOff(bool $contactModule = true): void
+    {
+        $this->aeoConfig = $this->createMock(Config::class);
+        $this->aeoConfig->expects($contactModule ? $this->atLeastOnce() : $this->once())
+            ->method('isLlmsTxtEnabled')
+            ->willReturn(false);
+        $this->scopeConfig = $this->createMock(ScopeConfigInterface::class);
+        if ($contactModule) {
+            $this->scopeConfig->expects($this->atLeastOnce())->method('getValue')->willReturn(false);
+        } else {
+            $this->scopeConfig->expects($this->never())->method('getValue');
+        }
+    }
+
+    public function testEverySkillRendersTheStoreAndMatchesTheIndex(): void
+    {
+        $this->graphQlOn();
+        $this->pagesOff();
+        $skills = $this->skills();
+        $this->assertTrue($skills->isAvailable());
+        $store = $this->store('Example Shop');
+        $rawIndex = (string) $skills->index($store);
+        $index = json_decode($rawIndex, true, 512, JSON_THROW_ON_ERROR);
+
+        $this->assertStringContainsString("\n", $rawIndex);
+        $this->assertStringContainsString('https://schemas.agentskills.io/', $rawIndex);
+        $this->assertStringNotContainsString('\\/', $rawIndex);
+        $this->assertSame(AgentSkills::SCHEMA, $index['$schema']);
+        $this->assertSame(AgentSkills::NAMES, array_column($index['skills'], 'name'));
+
+        foreach (AgentSkills::NAMES as $position => $name) {
+            $body = $skills->skill($store, $name);
+            $this->assertIsString($body);
+            $this->assertStringNotContainsString('{{', $body);
+            $this->assertMatchesRegularExpression('/^name: ' . preg_quote($name, '/') . '$/m', $body);
+            $this->assertStringContainsString(self::BASE_URL, $body);
+            $this->assertStringContainsString(self::GRAPHQL_BASE . 'graphql', $body);
+            $this->assertStringContainsString('default', $body);
+
+            $description = $this->frontmatterDescription($body);
+            $this->assertSame($description, $skills->description($store, $name));
+            $this->assertSame($description, $index['skills'][$position]['description']);
+            $this->assertSame('skill-md', $index['skills'][$position]['type']);
+            $this->assertSame(
+                self::BASE_URL . '.well-known/agent-skills/' . $name . '/SKILL.md',
+                $index['skills'][$position]['url']
+            );
+            $this->assertSame(
+                '.well-known/agent-skills/' . $name . '/SKILL.md',
+                $skills->skillPath($name)
+            );
+            $this->assertSame('sha256:' . hash('sha256', $body), $index['skills'][$position]['digest']);
+            $this->assertMatchesRegularExpression('/^sha256:[0-9a-f]{64}$/', $index['skills'][$position]['digest']);
+        }
+    }
+
+    public function testAStoreNameWithQuotesStaysPlainInTheBodyAndValidInTheFrontmatter(): void
+    {
+        $this->graphQlOn(false);
+        $this->aeoConfig = $this->createMock(Config::class);
+        $this->aeoConfig->expects($this->never())->method('isLlmsTxtEnabled');
+        $this->scopeConfig = $this->createMock(ScopeConfigInterface::class);
+        $this->scopeConfig->expects($this->never())->method('getValue');
+        $skills = $this->skills();
+        $store = $this->store('Shop: "Best"', true, false);
+        $body = (string) $skills->skill($store, 'catalog-search');
+
+        $this->assertSame(
+            'Search the Shop: "Best" catalog by keyword, category or price, and get names, SKUs, prices, '
+            . 'stock and product page URLs. Use when a shopper asks what this store sells or looks for a product here.',
+            $this->frontmatterDescription($body)
+        );
+        $bodyText = (string) preg_replace('/^---\n.*?\n---\n/s', '', $body, 1);
+        $this->assertStringContainsString('# Search the Shop: "Best" catalog', $bodyText);
+        $this->assertStringContainsString('Shop: "Best"', $bodyText);
+        $this->assertStringNotContainsString('\\"', $bodyText);
+    }
+
+    public function testTheIndexKeepsUnicodeAndSlashes(): void
+    {
+        $this->graphQlOn();
+        $this->pagesOff();
+        $raw = (string) $this->skills()->index($this->store('Café/Shop'));
+
+        $this->assertStringContainsString('Café/Shop', $raw);
+        $this->assertStringNotContainsString('\\u00e9', $raw);
+        $this->assertStringNotContainsString('\\/', $raw);
+        $this->assertStringContainsString("\n", $raw);
+    }
+
+    public function testStoreInformationListsLlmsAndContactWhenBothAreOn(): void
+    {
+        $this->graphQlOn();
+        $this->aeoConfig = $this->createMock(Config::class);
+        $this->aeoConfig->expects($this->once())->method('isLlmsTxtEnabled')->with(7)->willReturn(true);
+        $this->scopeConfig = $this->createMock(ScopeConfigInterface::class);
+        $this->scopeConfig->expects($this->once())->method('getValue')->with(
+            'contact/contact/enabled',
+            ScopeInterface::SCOPE_STORE,
+            7
+        )->willReturn('1');
+
+        $body = (string) $this->skills()->skill($this->store('Example Shop'), 'store-information');
+
+        $this->assertStringContainsString(
+            "## Pages\n\n- Store overview, categories and policies: " . self::BASE_URL . "llms.txt\n"
+            . '- Contact form: ' . self::BASE_URL . "contact\n- A content page",
+            $body
+        );
+    }
+
+    public function testStoreInformationOmitsBothPagesWithoutAnExtraBlankLine(): void
+    {
+        $this->graphQlOn(false);
+        $this->aeoConfig = $this->createMock(Config::class);
+        $this->aeoConfig->expects($this->once())->method('isLlmsTxtEnabled')->with(7)->willReturn(false);
+        $this->scopeConfig = $this->createMock(ScopeConfigInterface::class);
+        $this->scopeConfig->expects($this->never())->method('getValue');
+
+        $body = (string) $this->skills()->skill($this->store('Example Shop'), 'store-information');
+
+        $this->assertStringNotContainsString('llms.txt', $body);
+        $this->assertStringNotContainsString('Contact form', $body);
+        $this->assertStringContainsString("## Pages\n\n- A content page", $body);
+        $this->assertStringNotContainsString("\n\n\n", $body);
+    }
+
+    public function testNothingIsServedWhenGraphQlIsOffOrTheNameIsUnknown(): void
+    {
+        $this->moduleManager = $this->createMock(ModuleManager::class);
+        $this->moduleManager->expects($this->atLeastOnce())->method('isEnabled')->willReturn(false);
+        $this->aeoConfig = $this->createMock(Config::class);
+        $this->aeoConfig->expects($this->never())->method('isLlmsTxtEnabled');
+        $this->scopeConfig = $this->createMock(ScopeConfigInterface::class);
+        $this->scopeConfig->expects($this->never())->method('getValue');
+        $store = $this->store('Example Shop', false);
+        $skills = $this->skills();
+
+        $this->assertFalse($skills->isAvailable());
+        $this->assertNull($skills->index($store));
+        $this->assertNull($skills->skill($store, 'catalog-search'));
+        $this->assertNull($skills->description($store, 'catalog-search'));
+
+        $this->moduleManager = $this->createMock(ModuleManager::class);
+        $this->moduleManager->expects($this->never())->method('isEnabled');
+        $skills = $this->skills();
+
+        $this->assertNull($skills->skill($store, 'unknown'));
+        $this->assertNull($skills->description($store, 'unknown'));
+    }
+
+    /**
+     * The description scalar after `description: `.
+     *
+     * @param string $body
+     * @return string
+     */
+    private function frontmatterDescription(string $body): string
+    {
+        $this->assertSame(1, preg_match('/^description: (".*")$/m', $body, $matches));
+
+        return json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
+    }
+
+    private function skills(): AgentSkills
+    {
+        return new AgentSkills(
+            $this->reader,
+            new File(),
+            $this->moduleManager,
+            $this->aeoConfig,
+            $this->scopeConfig
+        );
+    }
+
+    private function store(string $name, bool $used = true, bool $withId = true): Store
+    {
+        $store = $this->createMock(Store::class);
+        $times = $used ? $this->atLeastOnce() : $this->never();
+        $store->expects($times)->method('getFrontendName')->willReturn($name);
+        $store->expects($times)->method('getCode')->willReturn('default');
+        $store->expects($withId ? $times : $this->never())->method('getId')->willReturn(7);
+        $store->expects($times)->method('getBaseUrl')->willReturnCallback(
+            static function (string $type = UrlInterface::URL_TYPE_LINK, ?bool $secure = null): string {
+                if ($type === UrlInterface::URL_TYPE_WEB && $secure === true) {
+                    return self::GRAPHQL_BASE;
+                }
+
+                return self::BASE_URL;
+            }
+        );
+
+        return $store;
+    }
+}
