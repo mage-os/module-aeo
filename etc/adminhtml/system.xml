@@ -90,6 +90,33 @@ Crawlers not selected keep following your standard "User-agent: *" rules.</comme
                     <source_model>MageOS\Aeo\Model\Config\Source\AiBots</source_model>
                     <depends><field id="enabled">1</field></depends>
                 </field>
+                <field id="content_signal_enabled" translate="label comment" type="select"
+                       sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Append Content Signals</label>
+                    <comment>Add a "Content-Signal" line to robots.txt that states how crawlers may use the store's content (contentsignals.org). It goes into your first "User-agent: *" group, or into one of its own when there is none. A use left Not Stated is left out.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="content_signal_search" translate="label comment" type="select"
+                       sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Search Engines</label>
+                    <comment>Building a search index and showing links and short excerpts in search results. AI-generated search summaries are ai-input.</comment>
+                    <source_model>MageOS\Aeo\Model\Config\Source\ContentSignal</source_model>
+                    <depends><field id="content_signal_enabled">1</field></depends>
+                </field>
+                <field id="content_signal_ai_input" translate="label comment" type="select"
+                       sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>AI Input</label>
+                    <comment>Using the content as input to AI models in real time, for example to ground AI answers.</comment>
+                    <source_model>MageOS\Aeo\Model\Config\Source\ContentSignal</source_model>
+                    <depends><field id="content_signal_enabled">1</field></depends>
+                </field>
+                <field id="content_signal_ai_train" translate="label comment" type="select"
+                       sortOrder="60" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>AI Training</label>
+                    <comment>Training or fine-tuning AI models.</comment>
+                    <source_model>MageOS\Aeo\Model\Config\Source\ContentSignal</source_model>
+                    <depends><field id="content_signal_enabled">1</field></depends>
+                </field>
             </group>
         </section>
     </system>
