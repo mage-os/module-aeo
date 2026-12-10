@@ -1,7 +1,8 @@
 # MageOS_Aeo
 
 AI discoverability for Magento Open Source and Mage-OS: **`/llms.txt`**, **`/llms-full.txt`** and
-**`/llms.jsonl`**, pre-generated per store view, and **AI crawler directives** in `robots.txt`.
+**`/llms.jsonl`**, pre-generated per store view, **AI crawler directives** in `robots.txt`, and
+**WebMCP tools** for AI agents in the shopper's browser.
 
 This module was part of [mage-os/module-seo](https://github.com/mage-os-lab/module-seo)
 (MageOS_Seo) on and before 2026-10-02. Its history up to then is kept in that repository.
@@ -18,6 +19,7 @@ This module was part of [mage-os/module-seo](https://github.com/mage-os-lab/modu
 | `/.well-known/api-catalog` | RFC 9727 linkset of the REST and GraphQL APIs + a `Link: rel="api-catalog"` header on the home page | Off |
 | `robots.txt` additions | `Disallow: /` groups for the AI crawlers you choose, out of 14 known ones | Off |
 | `robots.txt` content signals | A `Content-Signal` line ([contentsignals.org](https://contentsignals.org/)) in the store's `User-agent: *` group: `search`, `ai-input`, `ai-train`, each yes, no or not stated | Off |
+| Every storefront page | [WebMCP](https://webmachinelearning.github.io/webmcp/) tools `search_products`, `get_product` and `get_store_info`, read-only | Off |
 
 - **Pre-generated, never built by a web request.** The documents are written to files (by default
   `var/mageos_aeo/`) and served from there. A change that affects them queues a rebuild on
@@ -36,6 +38,10 @@ it, and `/.well-known/api-catalog` itself still works.
 `/llms.txt` takes the organization name and description from MageOS_Seo's Organization record —
 **configure it first** under **Marketing → SEO → Organization**, or the documents will be
 incomplete.
+
+**WebMCP tools** let an agent in the shopper's browser search the catalog, read a product and get
+the store's details as data, through the store's GraphQL API. Chrome and Edge only offer WebMCP to
+sites in their Origin Trial, whose tokens go in the settings. See [docs/webmcp.md](docs/webmcp.md).
 
 **Multi-server deployments** keep the feeds in Magento's remote storage when it is on — see
 [In Magento's remote storage (S3)](docs/feeds.md#in-magentos-remote-storage-s3). Without it, the
@@ -86,6 +92,7 @@ them to appear; to build them straight away, run `bin/magento seo:rebuild -g llm
 | Feed Storage | Where the pre-generated feeds are written | *(empty — `var/mageos_aeo`)* |
 | AI Crawler robots.txt | Append directives, disallow list, append content signals, `search` / `ai-input` / `ai-train` | **No** / CCBot,Bytespider / **No** / yes / yes / no |
 | API Catalog | `/.well-known/api-catalog` and the home page `Link` header | **No** |
+| Browser Agent Tools (WebMCP) | Register WebMCP Tools, Origin Trial Tokens ([docs/webmcp.md](docs/webmcp.md)) | **No** / *(empty)* |
 
 The AI crawler groups go before the store's own robots.txt content. After it, a last store group
 without `Allow` or `Disallow`, such as one with only a `Crawl-delay`, would merge with them and take
@@ -111,6 +118,8 @@ Identifiers this module owns:
 - **Lock:** `mageos_aeo_feed_rebuild`.
 - **`env.php` key:** `mageos_aeo/feed_storage_roots`.
 - **Internal URLs:** `mageos-aeo/…`, which 301 to the documents.
+- **WebMCP tool names:** `search_products`, `get_product`, `get_store_info`.
+- **Layout block:** `mageos_aeo.webmcp` in `head.additional`.
 
 ---
 
