@@ -17,4 +17,6 @@
     <file>Plugin</file>
     <file>Setup</file>
     <file>Test</file>
+    <file>ViewModel</file>
+    <file>view</file>
 </ruleset>

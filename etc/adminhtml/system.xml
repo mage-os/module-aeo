@@ -91,6 +91,30 @@ Crawlers not selected keep following your standard "User-agent: *" rules.</comme
                     <depends><field id="enabled">1</field></depends>
                 </field>
             </group>
+
+            <group id="webmcp" translate="label" type="text" sortOrder="40"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Browser Agent Tools (WebMCP)</label>
+                <field id="enabled" translate="label comment" type="select"
+                       sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Register WebMCP Tools</label>
+                    <comment><![CDATA[Let AI agents in the shopper's browser search the catalog, read a product and
+get the store's details through <a href="https://webmachinelearning.github.io/webmcp/" target="_blank">WebMCP</a>
+tools, instead of reading the page. The tools only read data, and only in browsers that support
+WebMCP. Product search and details use the catalog's GraphQL API, and are left out while
+Magento_CatalogGraphQl is disabled. Off by default.]]></comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="origin_trial_tokens" translate="label comment" type="textarea"
+                       sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Origin Trial Tokens</label>
+                    <comment><![CDATA[Chrome and Edge only offer WebMCP to sites taking part in their Origin Trial.
+Register this store's domain for the trial and paste each token you receive on a line of its own;
+they are added to every page as <code>&lt;meta http-equiv="origin-trial"&gt;</code>. Other browsers
+don't need a token.]]></comment>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+            </group>
         </section>
     </system>
 </config>

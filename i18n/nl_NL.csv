@@ -91,3 +91,22 @@ its meta description. A page not available in this store view is left out.","CMS
 "The storage directory ""%1"" has an empty part: separate its parts with single slashes.","De opslagmap ""%1"" heeft een leeg deel: scheid de delen met enkele schuine strepen."
 "The storage directory ""%1"" is a path in remote storage: use letters, digits, ""."", ""_"" and ""-"", starting each part with a letter or digit.","De opslagmap ""%1"" is een pad in de externe opslag: gebruik letters, cijfers, ""."", ""_"" en ""-"", en begin elk deel met een letter of cijfer."
 "Remote storage names no bucket or region, so the feeds cannot be read from it.","De externe opslag noemt geen bucket of regio, dus kunnen de feeds er niet uit worden gelezen."
+"Browser Agent Tools (WebMCP)","Hulpmiddelen voor browseragents (WebMCP)"
+"Register WebMCP Tools","WebMCP-tools registreren"
+"Let AI agents in the shopper's browser search the catalog, read a product and
+get the store's details through <a href=""https://webmachinelearning.github.io/webmcp/"" target=""_blank"">WebMCP</a>
+tools, instead of reading the page. The tools only read data, and only in browsers that support
+WebMCP. Product search and details use the catalog's GraphQL API, and are left out while
+Magento_CatalogGraphQl is disabled. Off by default.","Laat AI-agents in de browser van de klant de catalogus doorzoeken, een product lezen en
+de gegevens van de winkel opvragen via <a href=""https://webmachinelearning.github.io/webmcp/"" target=""_blank"">WebMCP</a>-tools,
+in plaats van de pagina te lezen. De tools lezen alleen gegevens, en alleen in browsers die
+WebMCP ondersteunen. Zoeken en productgegevens gebruiken de GraphQL-API van de catalogus, en vallen
+weg zolang Magento_CatalogGraphQl is uitgeschakeld. Standaard uit."
+"Origin Trial Tokens","Origin Trial-tokens"
+"Chrome and Edge only offer WebMCP to sites taking part in their Origin Trial.
+Register this store's domain for the trial and paste each token you receive on a line of its own;
+they are added to every page as <code>&lt;meta http-equiv=""origin-trial""&gt;</code>. Other browsers
+don't need a token.","Chrome en Edge bieden WebMCP alleen aan sites die aan hun Origin Trial deelnemen.
+Meld het domein van deze winkel aan voor de trial en plak elk token dat u ontvangt op een eigen regel;
+ze worden aan elke pagina toegevoegd als <code>&lt;meta http-equiv=""origin-trial""&gt;</code>. Andere browsers
+hebben geen token nodig."

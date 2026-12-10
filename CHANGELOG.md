@@ -12,6 +12,27 @@ before 2026-10-02. Its history up to then is kept in that repository.
 
 ## [Unreleased]
 
+### Added
+
+- **Browser Agent Tools (WebMCP)** ([#11](https://github.com/mage-os/module-aeo/issues/11)), off by
+  default, per store view. Every storefront page registers three read-only
+  [WebMCP](https://webmachinelearning.github.io/webmcp/) tools, so an AI agent in the shopper's
+  browser gets the store's data without reading the page. See `docs/webmcp.md`.
+  - `search_products` (keyword search) and `get_product` (by SKU, with a configurable product's
+    options and variants) ask the store's GraphQL API as a guest, with `GET` requests shared caches
+    can answer. They are left out while `Magento_CatalogGraphQl`, `Magento_CatalogInventoryGraphQl`
+    or `Magento_CatalogUrlRewriteGraphQl` is disabled.
+  - `get_store_info`: the store's name, URL, locale, currency, description, and links to search,
+    the contact form and `/llms.txt`.
+  - **Origin Trial Tokens**: Chrome and Edge only offer WebMCP to sites in their Origin Trial. Each
+    token is added as `<meta http-equiv="origin-trial">`.
+  - A static script with no dependencies and no inline code, for Luma and Hyvä alike, that does
+    nothing in browsers without WebMCP. Its settings are the store view's, so pages stay in the full
+    page cache.
+  - **Requires `magento/module-theme`**, part of every installation.
+  - **Classes:** `ViewModel\WebMcp` (new); `Model\Config` gains `getWebMcpOriginTrialTokens()`.
+    Neither is `@api`.
+
 ## [1.1.2] 2026-10-29
 
 ### Fixed
