@@ -12,6 +12,13 @@ before 2026-10-02. Its history up to then is kept in that repository.
 
 ## [Unreleased]
 
+### Added
+
+- **`/.well-known/api-catalog`.** An RFC 9727 linkset of this store view's REST and GraphQL APIs,
+  plus a `Link: rel="api-catalog"` header on the home page. Off by default
+  (`mageos_aeo/api_catalog/enabled`). Scanners that look for an API catalog and that Link header
+  can read both once it is switched on.
+
 ## [1.1.2] 2026-10-29
 
 ### Fixed

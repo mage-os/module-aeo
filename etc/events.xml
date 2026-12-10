@@ -98,12 +98,16 @@
         <!-- robots.txt carries the AI crawler settings: every store view's is purged (review M5). -->
         <observer name="mageos_aeo_purge_robots_txt_on_config_save"
                   instance="MageOS\Aeo\Observer\PurgeRobotsTxtOnConfigChange"/>
+        <observer name="mageos_aeo_purge_api_catalog_on_config_save"
+                  instance="MageOS\Aeo\Observer\PurgeApiCatalogOnConfigChange"/>
     </event>
     <event name="config_data_delete_after">
         <observer name="mageos_aeo_refresh_feeds_on_config_delete"
                   instance="MageOS\Aeo\Observer\RefreshFeedsOnConfigChange"/>
         <observer name="mageos_aeo_purge_robots_txt_on_config_delete"
                   instance="MageOS\Aeo\Observer\PurgeRobotsTxtOnConfigChange"/>
+        <observer name="mageos_aeo_purge_api_catalog_on_config_delete"
+                  instance="MageOS\Aeo\Observer\PurgeApiCatalogOnConfigChange"/>
     </event>
 
     <!--
