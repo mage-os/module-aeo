@@ -20,6 +20,7 @@ use Magento\Store\Model\ScopeInterface;
 use Magento\Store\Model\StoreManagerInterface;
 use MageOS\Aeo\Model\Feed\FeedCache;
 use MageOS\Aeo\Observer\PurgeApiCatalogOnConfigChange;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
@@ -105,6 +106,42 @@ class PurgeApiCatalogOnConfigChangeTest extends TestCase
         $value->method('isValueChanged')->willReturn($changed);
 
         return new Observer(['event' => new Event(['name' => $name, 'data_object' => $value])]);
+    }
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function baseUrlPathProvider(): array
+    {
+        return [
+            'unsecure base url'      => ['web/unsecure/base_url'],
+            'unsecure base link url' => ['web/unsecure/base_link_url'],
+            'secure base url'        => ['web/secure/base_url'],
+            'secure base link url'   => ['web/secure/base_link_url'],
+            'use store in url'       => ['web/url/use_store'],
+        ];
+    }
+
+    /**
+     * @dataProvider baseUrlPathProvider
+     */
+    #[DataProvider('baseUrlPathProvider')]
+    public function testABaseUrlChangePurges(string $path): void
+    {
+        $this->expectHomeTags();
+
+        $this->observer([3 => 'missing', 1 => 'home', 2 => 'home|7'])->execute(
+            $this->event('config_data_save_after', $path, true)
+        );
+    }
+
+    public function testCookieLifetimePurgesNothing(): void
+    {
+        $this->feedCache->expects($this->never())->method('purgeTags');
+
+        $this->observer([1 => 'home'])->execute(
+            $this->event('config_data_save_after', 'web/cookie/cookie_lifetime', true)
+        );
     }
 
     public function testAnotherPathPurgesNothing(): void
