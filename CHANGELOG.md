@@ -23,6 +23,11 @@ before 2026-10-02. Its history up to then is kept in that repository.
   (`mageos_aeo/ai_robots/content_signal_*`). Crawlers with a group of their own do not see the
   signal. Like the other settings of the group, a change purges every store view's robots.txt.
 
+- **`/.well-known/api-catalog`.** An RFC 9727 linkset of this store view's REST and GraphQL APIs,
+  plus a `Link: rel="api-catalog"` header on the home page. Off by default
+  (`mageos_aeo/api_catalog/enabled`). Scanners that look for an API catalog and that Link header
+  can read both once it is switched on.
+
 ### Fixed
 
 - **The AI crawler directives no longer block other crawlers**
