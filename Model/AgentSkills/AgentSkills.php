@@ -12,6 +12,7 @@ use Magento\Framework\UrlInterface;
 use Magento\Store\Model\ScopeInterface;
 use Magento\Store\Model\Store;
 use MageOS\Aeo\Model\Config;
+use MageOS\Seo\Api\StorefrontSettingsInterface;
 
 /**
  * Renders the agent skills and the discovery index; each digest is the sha256 of the exact bytes served.
@@ -32,13 +33,15 @@ class AgentSkills
      * @param ModuleManager $moduleManager
      * @param Config $aeoConfig
      * @param ScopeConfigInterface $scopeConfig
+     * @param StorefrontSettingsInterface $storefrontSettings
      */
     public function __construct(
         private readonly Reader $moduleDirReader,
         private readonly File $file,
         private readonly ModuleManager $moduleManager,
         private readonly Config $aeoConfig,
-        private readonly ScopeConfigInterface $scopeConfig
+        private readonly ScopeConfigInterface $scopeConfig,
+        private readonly StorefrontSettingsInterface $storefrontSettings
     ) {
     }
 
@@ -54,17 +57,27 @@ class AgentSkills
     }
 
     /**
-     * Every skill calls the store's GraphQL endpoint.
+     * The skill names this store view serves.
      *
-     * @return bool
+     * GraphQL on: all four. Off: store-information, and only when it has a page line.
+     *
+     * @param Store $store
+     * @return string[]
      */
-    public function isAvailable(): bool
+    public function served(Store $store): array
     {
-        return $this->moduleManager->isEnabled('Magento_GraphQl');
+        if ($this->moduleManager->isEnabled('Magento_GraphQl')) {
+            return self::NAMES;
+        }
+        if ($this->storePageLines($store) !== '') {
+            return ['store-information'];
+        }
+
+        return [];
     }
 
     /**
-     * The skill document for this store, or null when the name is unknown or GraphQL is off.
+     * The skill document for this store, or null when that name is not served.
      *
      * @param Store $store
      * @param string $name
@@ -72,8 +85,11 @@ class AgentSkills
      */
     public function skill(Store $store, string $name): ?string
     {
+        if (!$this->isServed($store, $name)) {
+            return null;
+        }
         $template = $this->template($name);
-        if ($template === null || !$this->isAvailable()) {
+        if ($template === null) {
             return null;
         }
 
@@ -89,8 +105,11 @@ class AgentSkills
      */
     public function description(Store $store, string $name): ?string
     {
+        if (!$this->isServed($store, $name)) {
+            return null;
+        }
         $text = $this->quotedDescription($this->template($name));
-        if ($text === null || !$this->isAvailable()) {
+        if ($text === null) {
             return null;
         }
 
@@ -98,19 +117,20 @@ class AgentSkills
     }
 
     /**
-     * The discovery index, or null when GraphQL is off.
+     * The discovery index, or null when nothing is served.
      *
      * @param Store $store
      * @return string|null
      */
     public function index(Store $store): ?string
     {
-        if (!$this->isAvailable()) {
+        $names = $this->served($store);
+        if ($names === []) {
             return null;
         }
 
         $skills = [];
-        foreach (self::NAMES as $name) {
+        foreach ($names as $name) {
             $body = $this->skill($store, $name);
             if ($body === null) {
                 continue;
@@ -166,7 +186,42 @@ class AgentSkills
             );
         }
 
-        return $this->replaceStorePages($store, $this->replacePlain($store, $template));
+        return $this->applyGraphqlBlocks(
+            $this->replaceStorePages($store, $this->replacePlain($store, $template)),
+            $this->moduleManager->isEnabled('Magento_GraphQl')
+        );
+    }
+
+    /**
+     * Whether this name is one this store view serves.
+     *
+     * @param Store $store
+     * @param string $name
+     * @return bool
+     */
+    private function isServed(Store $store, string $name): bool
+    {
+        return in_array($name, self::NAMES, true) && in_array($name, $this->served($store), true);
+    }
+
+    /**
+     * Keep the GraphQL blocks when that module is on, and drop them when it is off.
+     *
+     * The marker lines themselves never reach the output.
+     *
+     * @param string $template
+     * @param bool $graphqlOn
+     * @return string
+     */
+    private function applyGraphqlBlocks(string $template, bool $graphqlOn): string
+    {
+        $replaced = preg_replace_callback(
+            '/<!-- graphql -->\r?\n(.*?)<!-- \/graphql -->\r?\n?/s',
+            static fn (array $match): string => $graphqlOn ? $match[1] : '',
+            $template
+        );
+
+        return $replaced ?? $template;
     }
 
     /**
@@ -225,7 +280,7 @@ class AgentSkills
     }
 
     /**
-     * Lines for llms.txt and the contact form, each ending in a newline, when that page is on.
+     * Lines for llms.txt, the returns policy and the contact form, each ending in a newline.
      *
      * @param Store $store
      * @return string
@@ -234,8 +289,13 @@ class AgentSkills
     {
         $lines = [];
         $baseUrl = $store->getBaseUrl();
-        if ($this->aeoConfig->isLlmsTxtEnabled($store->getId())) {
+        $storeId = (int) $store->getId();
+        if ($this->aeoConfig->isLlmsTxtEnabled($storeId)) {
             $lines[] = '- Store overview, categories and policies: ' . $baseUrl . "llms.txt\n";
+        }
+        $returnUrl = $this->storefrontSettings->getReturnPolicyUrl($storeId);
+        if ($returnUrl !== null) {
+            $lines[] = '- Returns policy: ' . $returnUrl . "\n";
         }
         if ($this->moduleManager->isEnabled('Magento_Contact') && $this->contactEnabled($store)) {
             $lines[] = '- Contact form: ' . $baseUrl . "contact\n";

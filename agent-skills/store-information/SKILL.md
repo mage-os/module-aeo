@@ -6,6 +6,7 @@ description: "Find out about {{store_name}} itself: language, currency, contact,
 # About {{store_name}}
 
 The website is {{base_url}}.
+<!-- graphql -->
 
 ## Store settings
 
@@ -23,9 +24,12 @@ query {
   }
 }
 ```
+<!-- /graphql -->
 
 ## Pages
 
 {{store_pages}}
-- A content page, by the path after {{base_url}} (for example `privacy-policy`):
+<!-- graphql -->
+- A content page, by the path after {{base_url}} (for example `privacy-policy`), with the same request:
   `query { cmsPage(identifier: "<path>") { title content } }`
+<!-- /graphql -->

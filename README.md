@@ -16,6 +16,7 @@ This module was part of [mage-os/module-seo](https://github.com/mage-os-lab/modu
 | `/llms-full.txt` | Extended: the above plus social profiles, full category tree, every FAQ of the selected groups | Off |
 | `/llms.jsonl` | NDJSON, one compact JSON-LD `Product` node per line | Off |
 | `/.well-known/api-catalog` | RFC 9727 linkset of the REST and GraphQL APIs + a `Link: rel="api-catalog"` header on the home page | Off |
+| `/.well-known/agent-skills/` | Skills for search, product details, guest checkout and store information, plus `index.json` | Off |
 | `robots.txt` additions | `Disallow: /` groups for the AI crawlers you choose, out of 14 known ones | Off |
 
 - **Pre-generated, never built by a web request.** The documents are written to files (by default
@@ -27,6 +28,7 @@ This module was part of [mage-os/module-seo](https://github.com/mage-os-lab/modu
 - **Cacheable** for 24 hours in shared caches and 5 minutes in browsers, and served without a
   session, so shared caches can store them. A feed over 0.5 MiB is streamed from its file rather
   than read into memory.
+- The skills are built on request, cached under one tag and purged when a value they show changes.
 
 `/llms.txt` takes the organization name and description from MageOS_Seo's Organization record —
 **configure it first** under **Marketing → SEO → Organization**, or the documents will be
@@ -81,6 +83,7 @@ them to appear; to build them straight away, run `bin/magento seo:rebuild -g llm
 | Feed Storage | Where the pre-generated feeds are written | *(empty — `var/mageos_aeo`)* |
 | AI Crawler robots.txt | Append directives, disallow list | **No** / CCBot,Bytespider |
 | API Catalog | `/.well-known/api-catalog` and the home page `Link` header | **No** |
+| Agent Skills | `/.well-known/agent-skills` | **No** |
 
 Changing the AI crawler settings purges every store view's robots.txt from the page cache, once
 the save is committed; core caches it under `robots_<store ID>`.

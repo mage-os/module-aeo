@@ -100,6 +100,8 @@
                   instance="MageOS\Aeo\Observer\PurgeRobotsTxtOnConfigChange"/>
         <observer name="mageos_aeo_purge_api_catalog_on_config_save"
                   instance="MageOS\Aeo\Observer\PurgeApiCatalogOnConfigChange"/>
+        <observer name="mageos_aeo_purge_agent_skills_on_config_save"
+                  instance="MageOS\Aeo\Observer\PurgeAgentSkillsOnConfigChange"/>
     </event>
     <event name="config_data_delete_after">
         <observer name="mageos_aeo_refresh_feeds_on_config_delete"
@@ -108,6 +110,8 @@
                   instance="MageOS\Aeo\Observer\PurgeRobotsTxtOnConfigChange"/>
         <observer name="mageos_aeo_purge_api_catalog_on_config_delete"
                   instance="MageOS\Aeo\Observer\PurgeApiCatalogOnConfigChange"/>
+        <observer name="mageos_aeo_purge_agent_skills_on_config_delete"
+                  instance="MageOS\Aeo\Observer\PurgeAgentSkillsOnConfigChange"/>
     </event>
 
     <!--
