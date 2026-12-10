@@ -13,7 +13,9 @@ use Magento\Store\Model\ScopeInterface;
 use Magento\Store\Model\Store;
 use MageOS\Aeo\Model\AgentSkills\AgentSkills;
 use MageOS\Aeo\Model\Config;
+use MageOS\Seo\Api\StorefrontSettingsInterface;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -47,13 +49,19 @@ class AgentSkillsTest extends TestCase
      */
     private ScopeConfigInterface $scopeConfig;
 
+    /**
+     * @var StorefrontSettingsInterface&Stub
+     */
+    private StorefrontSettingsInterface $storefrontSettings;
+
     protected function setUp(): void
     {
         $this->reader = $this->createMock(Reader::class);
-        $this->reader->expects($this->atLeastOnce())
-            ->method('getModuleDir')
+        $this->reader->method('getModuleDir')
             ->with('', 'MageOS_Aeo')
             ->willReturn(self::MODULE_DIR);
+        $this->storefrontSettings = $this->createStub(StorefrontSettingsInterface::class);
+        $this->storefrontSettings->method('getReturnPolicyUrl')->willReturn(null);
     }
 
     /**
@@ -96,7 +104,6 @@ class AgentSkillsTest extends TestCase
         $this->graphQlOn();
         $this->pagesOff();
         $skills = $this->skills();
-        $this->assertTrue($skills->isAvailable());
         $store = $this->store('Example Shop');
         $rawIndex = (string) $skills->index($store);
         $index = json_decode($rawIndex, true, 512, JSON_THROW_ON_ERROR);
@@ -111,6 +118,7 @@ class AgentSkillsTest extends TestCase
             $body = $skills->skill($store, $name);
             $this->assertIsString($body);
             $this->assertStringNotContainsString('{{', $body);
+            $this->assertStringNotContainsString('<!--', $body);
             $this->assertMatchesRegularExpression('/^name: ' . preg_quote($name, '/') . '$/m', $body);
             $this->assertStringContainsString(self::BASE_URL, $body);
             $this->assertStringContainsString(self::GRAPHQL_BASE . 'graphql', $body);
@@ -140,6 +148,8 @@ class AgentSkillsTest extends TestCase
         $this->aeoConfig->expects($this->never())->method('isLlmsTxtEnabled');
         $this->scopeConfig = $this->createMock(ScopeConfigInterface::class);
         $this->scopeConfig->expects($this->never())->method('getValue');
+        $this->storefrontSettings = $this->createMock(StorefrontSettingsInterface::class);
+        $this->storefrontSettings->expects($this->never())->method('getReturnPolicyUrl');
         $skills = $this->skills();
         $store = $this->store('Shop: "Best"', true, false);
         $body = (string) $skills->skill($store, 'catalog-search');
@@ -186,6 +196,9 @@ class AgentSkillsTest extends TestCase
             . '- Contact form: ' . self::BASE_URL . "contact\n- A content page",
             $body
         );
+        $this->assertStringNotContainsString('Returns policy', $body);
+        $this->assertStringNotContainsString("\n\n\n", $body);
+        $this->assertStringNotContainsString("contact\n\n- A content page", $body);
     }
 
     public function testStoreInformationOmitsBothPagesWithoutAnExtraBlankLine(): void
@@ -200,6 +213,7 @@ class AgentSkillsTest extends TestCase
 
         $this->assertStringNotContainsString('llms.txt', $body);
         $this->assertStringNotContainsString('Contact form', $body);
+        $this->assertStringNotContainsString('Returns policy', $body);
         $this->assertStringContainsString("## Pages\n\n- A content page", $body);
         $this->assertStringNotContainsString("\n\n\n", $body);
     }
@@ -209,16 +223,21 @@ class AgentSkillsTest extends TestCase
         $this->moduleManager = $this->createMock(ModuleManager::class);
         $this->moduleManager->expects($this->atLeastOnce())->method('isEnabled')->willReturn(false);
         $this->aeoConfig = $this->createMock(Config::class);
-        $this->aeoConfig->expects($this->never())->method('isLlmsTxtEnabled');
+        $this->aeoConfig->expects($this->atLeastOnce())->method('isLlmsTxtEnabled')->willReturn(false);
         $this->scopeConfig = $this->createMock(ScopeConfigInterface::class);
         $this->scopeConfig->expects($this->never())->method('getValue');
-        $store = $this->store('Example Shop', false);
+        $store = $this->createMock(Store::class);
+        $store->expects($this->never())->method('getFrontendName');
+        $store->expects($this->never())->method('getCode');
+        $store->expects($this->atLeastOnce())->method('getId')->willReturn(7);
+        $store->method('getBaseUrl')->willReturn(self::BASE_URL);
         $skills = $this->skills();
 
-        $this->assertFalse($skills->isAvailable());
         $this->assertNull($skills->index($store));
-        $this->assertNull($skills->skill($store, 'catalog-search'));
-        $this->assertNull($skills->description($store, 'catalog-search'));
+        foreach (AgentSkills::NAMES as $name) {
+            $this->assertNull($skills->skill($store, $name));
+            $this->assertNull($skills->description($store, $name));
+        }
 
         $this->moduleManager = $this->createMock(ModuleManager::class);
         $this->moduleManager->expects($this->never())->method('isEnabled');
@@ -226,6 +245,75 @@ class AgentSkillsTest extends TestCase
 
         $this->assertNull($skills->skill($store, 'unknown'));
         $this->assertNull($skills->description($store, 'unknown'));
+    }
+
+    public function testGraphQlOffListsOnlyStoreInformationAndDropsTheGraphqlBlocks(): void
+    {
+        $this->moduleManager = $this->createMock(ModuleManager::class);
+        $this->moduleManager->expects($this->atLeastOnce())->method('isEnabled')->willReturn(false);
+        $this->aeoConfig = $this->createMock(Config::class);
+        $this->aeoConfig->expects($this->atLeastOnce())->method('isLlmsTxtEnabled')->willReturn(true);
+        $this->scopeConfig = $this->createMock(ScopeConfigInterface::class);
+        $this->scopeConfig->expects($this->never())->method('getValue');
+        $skills = $this->skills();
+        $store = $this->store('Example Shop');
+        $index = json_decode((string) $skills->index($store), true, 512, JSON_THROW_ON_ERROR);
+
+        $this->assertSame(['store-information'], array_column($index['skills'], 'name'));
+        $body = (string) $skills->skill($store, 'store-information');
+        $this->assertStringNotContainsString('graphql', $body);
+        $this->assertStringNotContainsString('<!--', $body);
+        $this->assertStringNotContainsString('{{', $body);
+        $this->assertNull($skills->skill($store, 'catalog-search'));
+        $this->assertNull($skills->description($store, 'product-details'));
+    }
+
+    public function testServedNamesUseAnIntegerStoreId(): void
+    {
+        $this->graphQlOn(false);
+        $this->aeoConfig = $this->createMock(Config::class);
+        $this->aeoConfig->expects($this->once())->method('isLlmsTxtEnabled')->with(7)->willReturn(true);
+        $this->scopeConfig = $this->createMock(ScopeConfigInterface::class);
+        $this->scopeConfig->expects($this->never())->method('getValue');
+        $this->storefrontSettings = $this->createMock(StorefrontSettingsInterface::class);
+        $this->storefrontSettings->expects($this->once())->method('getReturnPolicyUrl')->with(7)->willReturn(null);
+        $store = $this->createStub(Store::class);
+        $store->method('getFrontendName')->willReturn('Example Shop');
+        $store->method('getCode')->willReturn('default');
+        $store->method('getId')->willReturn('7');
+        $store->method('getBaseUrl')->willReturn(self::BASE_URL);
+        $skills = $this->skills();
+
+        $this->assertSame(AgentSkills::NAMES, $skills->served($store));
+        $this->assertStringContainsString(
+            self::BASE_URL . 'llms.txt',
+            (string) $skills->skill($store, 'store-information')
+        );
+    }
+
+    public function testAReturnsPolicyLineIsPresentOnlyWhenTheUrlIsSet(): void
+    {
+        $this->graphQlOn(false);
+        $this->aeoConfig = $this->createMock(Config::class);
+        $this->aeoConfig->expects($this->atLeastOnce())->method('isLlmsTxtEnabled')->willReturn(false);
+        $this->scopeConfig = $this->createMock(ScopeConfigInterface::class);
+        $this->scopeConfig->expects($this->never())->method('getValue');
+        $this->storefrontSettings = $this->createMock(StorefrontSettingsInterface::class);
+        $this->storefrontSettings->expects($this->once())->method('getReturnPolicyUrl')->with(7)->willReturn(
+            'https://shop.example.test/returns'
+        );
+        $withUrl = (string) $this->skills()->skill($this->store('Example Shop'), 'store-information');
+
+        $this->assertStringContainsString(
+            "- Returns policy: https://shop.example.test/returns\n- A content page",
+            $withUrl
+        );
+        $this->assertStringNotContainsString("\n\n\n", $withUrl);
+
+        $this->storefrontSettings = $this->createStub(StorefrontSettingsInterface::class);
+        $this->storefrontSettings->method('getReturnPolicyUrl')->willReturn(null);
+        $withoutUrl = (string) $this->skills()->skill($this->store('Example Shop'), 'store-information');
+        $this->assertStringNotContainsString('Returns policy', $withoutUrl);
     }
 
     /**
@@ -248,7 +336,8 @@ class AgentSkillsTest extends TestCase
             new File(),
             $this->moduleManager,
             $this->aeoConfig,
-            $this->scopeConfig
+            $this->scopeConfig,
+            $this->storefrontSettings
         );
     }
 

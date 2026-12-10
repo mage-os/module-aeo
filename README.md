@@ -16,6 +16,7 @@ This module was part of [mage-os/module-seo](https://github.com/mage-os-lab/modu
 | `/llms-full.txt` | Extended: the above plus social profiles, full category tree, every FAQ of the selected groups | Off |
 | `/llms.jsonl` | NDJSON, one compact JSON-LD `Product` node per line | Off |
 | `/.well-known/api-catalog` | RFC 9727 linkset of the REST and GraphQL APIs + a `Link: rel="api-catalog"` header on the home page | Off |
+| `/.well-known/agent-skills/` | Skills for search, product details, guest checkout and store information, plus `index.json` | Off |
 | `robots.txt` additions | `Disallow: /` groups for the AI crawlers you choose, out of 14 known ones | Off |
 | `robots.txt` content signals | A `Content-Signal` line ([contentsignals.org](https://contentsignals.org/)) in the store's `User-agent: *` group: `search`, `ai-input`, `ai-train`, each yes, no or not stated | Off |
 
@@ -28,6 +29,7 @@ This module was part of [mage-os/module-seo](https://github.com/mage-os-lab/modu
 - **Cacheable** for 24 hours in shared caches and 5 minutes in browsers, and served without a
   session, so shared caches can store them. A feed over 0.5 MiB is streamed from its file rather
   than read into memory.
+- The skills are built on request, cached under one tag and purged when a value they show changes.
 
 The home page `Link` header is merged with any `Link` header other modules set. A module that
 overwrites the header when the response is sent (for example Yireo LinkPreload 1.4.25) removes
@@ -86,6 +88,7 @@ them to appear; to build them straight away, run `bin/magento seo:rebuild -g llm
 | Feed Storage | Where the pre-generated feeds are written | *(empty — `var/mageos_aeo`)* |
 | AI Crawler robots.txt | Append directives, disallow list, append content signals, `search` / `ai-input` / `ai-train` | **No** / CCBot,Bytespider / **No** / yes / yes / no |
 | API Catalog | `/.well-known/api-catalog` and the home page `Link` header | **No** |
+| Agent Skills | `/.well-known/agent-skills` | **No** |
 
 The AI crawler groups go before the store's own robots.txt content. After it, a last store group
 without `Allow` or `Disallow`, such as one with only a `Crawl-delay`, would merge with them and take
