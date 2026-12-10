@@ -18,7 +18,7 @@ use Magento\Store\Model\StoreManagerInterface;
 use MageOS\Aeo\Model\Feed\FeedCache;
 
 /**
- * Purges the cached API catalog and each store view's home page when the catalog switch changes.
+ * Purges the cached API catalog and each store view's home page when the catalog switch or a base URL changes.
  *
  * The home page carries the Link header, and core caches that page under its CMS page tag, so
  * the header would stay until that page was purged. Only a changed value, or a deleted one,
@@ -31,6 +31,17 @@ class PurgeApiCatalogOnConfigChange implements ObserverInterface
      * The catalog switch.
      */
     private const PATH_PREFIX = 'mageos_aeo/api_catalog/';
+
+    /**
+     * Base URL settings the catalog anchors and the home page Link use.
+     */
+    private const PATHS = [
+        'web/unsecure/base_url',
+        'web/unsecure/base_link_url',
+        'web/secure/base_url',
+        'web/secure/base_link_url',
+        'web/url/use_store',
+    ];
 
     /**
      * @param StoreManagerInterface $storeManager
@@ -58,7 +69,7 @@ class PurgeApiCatalogOnConfigChange implements ObserverInterface
     {
         $event = $observer->getEvent();
         $value = $event->getData('data_object');
-        if (!$value instanceof ConfigValue || !str_starts_with((string) $value->getData('path'), self::PATH_PREFIX)) {
+        if (!$value instanceof ConfigValue || !$this->watches((string) $value->getData('path'))) {
             return;
         }
 
@@ -86,6 +97,17 @@ class PurgeApiCatalogOnConfigChange implements ObserverInterface
             return;
         }
         $this->configDataResource->addCommitCallback($purge);
+    }
+
+    /**
+     * Whether this path changes what the catalog or the home page Link shows.
+     *
+     * @param string $path
+     * @return bool
+     */
+    private function watches(string $path): bool
+    {
+        return str_starts_with($path, self::PATH_PREFIX) || in_array($path, self::PATHS, true);
     }
 
     /**
