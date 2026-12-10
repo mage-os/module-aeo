@@ -66,6 +66,33 @@ class ConfigTest extends TestCase
         ];
     }
 
+    /**
+     * `webmcp/origin_trial_tokens`: one token per line, read for the store view. Blank lines,
+     * surrounding spaces and repeats go; a line that can't be a token is skipped, not sent.
+     *
+     * @return void
+     */
+    public function testTheOriginTrialTokensAreOnePerLine(): void
+    {
+        $path  = Config::XML_WEBMCP_TRIAL_TOKENS;
+        $first = 'AqHhLWV0bWNwLXRyaWFsLXRva2VuLW9uZQ==';
+        $other = 'Bw+Example/Token2';
+
+        $this->assertSame(
+            [$first, $other],
+            $this->config([$path => " {$first} \r\n\r\n{$other}\n{$first}\n"])
+                ->getWebMcpOriginTrialTokens(self::STORE_ID)
+        );
+        $this->assertSame([$path, ScopeInterface::SCOPE_STORE, self::STORE_ID], end($this->reads));
+
+        $this->assertSame(
+            [$other],
+            $this->config([$path => "<script>\n\"quoted\"\n{$other}\nnot a token\n==\n"])
+                ->getWebMcpOriginTrialTokens(self::STORE_ID)
+        );
+        $this->assertSame([], $this->config([])->getWebMcpOriginTrialTokens(self::STORE_ID));
+    }
+
     public function testTheFeedStorageDirectoryIsTrimmedAndReadAtDefaultScope(): void
     {
         $config = $this->config([Config::XML_FEEDS_STORAGE_DIR => " /mnt/feeds \n"]);

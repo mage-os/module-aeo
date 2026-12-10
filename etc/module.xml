@@ -19,6 +19,8 @@
             -->
             <module name="Magento_RemoteStorage"/>
             <module name="Magento_AwsS3"/>
+            <!-- The head of every storefront page, where the WebMCP script goes. -->
+            <module name="Magento_Theme"/>
         </sequence>
     </module>
 </config>
