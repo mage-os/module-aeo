@@ -54,7 +54,9 @@ class InternalRoutesTest extends AbstractController
         return [
             'llms.txt'      => ['mageos-aeo/llms/index'],
             'llms-full.txt' => ['mageos-aeo/llmsfull/index'],
-            'llms.jsonl'    => ['mageos-aeo/llmsjsonl/index'],
+            'llms.jsonl'               => ['mageos-aeo/llmsjsonl/index'],
+            '.well-known/api-catalog'  => ['mageos-aeo/apicatalog/index'],
+            'agent-skills index'       => ['mageos-aeo/agentskills/index'],
         ];
     }
 
@@ -70,6 +72,8 @@ class InternalRoutesTest extends AbstractController
     #[Config(AeoConfig::XML_LLMS_ENABLED, 0, ScopeInterface::SCOPE_STORE, 'default')]
     #[Config(AeoConfig::XML_LLMS_FULL_ENABLED, 0, ScopeInterface::SCOPE_STORE, 'default')]
     #[Config(AeoConfig::XML_LLMS_JSONL_ENABLED, 0, ScopeInterface::SCOPE_STORE, 'default')]
+    #[Config(AeoConfig::XML_API_CATALOG_ENABLED, 0, ScopeInterface::SCOPE_STORE, 'default')]
+    #[Config(AeoConfig::XML_AGENT_SKILLS_ENABLED, 0, ScopeInterface::SCOPE_STORE, 'default')]
     public function testASwitchedOffDocumentsInternalUrlIsNotFound(string $route): void
     {
         $this->dispatch($route);
