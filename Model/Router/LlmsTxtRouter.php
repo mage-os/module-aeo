@@ -12,8 +12,8 @@ use MageOS\Aeo\Model\AgentSkills\AgentSkills;
 use MageOS\Aeo\Model\Config;
 
 /**
- * Intercepts requests for /llms.txt, /llms-full.txt, /llms.jsonl, /.well-known/api-catalog
- * and /.well-known/agent-skills/
+ * Intercepts requests for /llms.txt, /llms-full.txt, /llms.jsonl, /.well-known/api-catalog,
+ * /.well-known/agent-skills/ and /.well-known/ai-catalog.json
  * and forwards them to the appropriate controllers without requiring URL rewrites.
  *
  * Registered at sort order 15, before core's URL-rewrite router (20).
@@ -38,6 +38,9 @@ class LlmsTxtRouter implements RouterInterface
         ],
         '.well-known/agent-skills/index.json' => [
             'module' => 'mageos-aeo', 'controller' => 'agentskills', 'action' => 'index',
+        ],
+        '.well-known/ai-catalog.json' => [
+            'module' => 'mageos-aeo', 'controller' => 'aicatalog', 'action' => 'index',
         ],
     ];
 
@@ -83,6 +86,7 @@ class LlmsTxtRouter implements RouterInterface
             'llms.jsonl'              => $this->aeoConfig->isLlmsJsonlEnabled(),
             '.well-known/api-catalog' => $this->aeoConfig->isApiCatalogEnabled(),
             '.well-known/agent-skills/index.json' => $this->aeoConfig->isAgentSkillsEnabled(),
+            '.well-known/ai-catalog.json' => $this->aeoConfig->isAiCatalogEnabled(),
         };
         if (!$enabled) {
             return null;

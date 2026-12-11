@@ -10,7 +10,7 @@ use Magento\Store\Model\ScopeInterface;
 /**
  * Settings of the answer-engine documents: /llms.txt, /llms-full.txt and /llms.jsonl, where their
  * pre-generated files are stored, the AI crawler directives and content signals appended to
- * robots.txt, the API catalog at /.well-known/api-catalog, and the agent skills.
+ * robots.txt, the API catalog at /.well-known/api-catalog, the agent skills, and the AI catalog.
  *
  * The rest of the SEO settings are MageOS_Seo's Model\Config's; the locale the llms documents show is
  * read there (Config::getLocaleCode()).
@@ -32,6 +32,7 @@ class Config
     public const XML_CONTENT_SIGNAL_AI_TRAIN = 'mageos_aeo/ai_robots/content_signal_ai_train';
     public const XML_API_CATALOG_ENABLED     = 'mageos_aeo/api_catalog/enabled';
     public const XML_AGENT_SKILLS_ENABLED    = 'mageos_aeo/agent_skills/enabled';
+    public const XML_AI_CATALOG_ENABLED      = 'mageos_aeo/ai_catalog/enabled';
 
     /**
      * The content signals, in the order robots.txt lists them, by the setting each is read from.
@@ -120,6 +121,21 @@ class Config
     {
         return (bool) $this->scopeConfig->getValue(
             self::XML_AGENT_SKILLS_ENABLED,
+            ScopeInterface::SCOPE_STORE,
+            $storeId
+        );
+    }
+
+    /**
+     * Check if /.well-known/ai-catalog.json is published.
+     *
+     * @param int|string|null $storeId
+     * @return bool
+     */
+    public function isAiCatalogEnabled(int|string|null $storeId = null): bool
+    {
+        return (bool) $this->scopeConfig->getValue(
+            self::XML_AI_CATALOG_ENABLED,
             ScopeInterface::SCOPE_STORE,
             $storeId
         );
