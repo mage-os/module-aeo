@@ -57,6 +57,9 @@ class ConfigTest extends TestCase
             'llms.txt'      => ['isLlmsTxtEnabled', Config::XML_LLMS_ENABLED, [self::STORE_ID], $store],
             'llms-full.txt' => ['isLlmsFullTxtEnabled', Config::XML_LLMS_FULL_ENABLED, [self::STORE_ID], $store],
             'llms.jsonl'    => ['isLlmsJsonlEnabled', Config::XML_LLMS_JSONL_ENABLED, [self::STORE_ID], $store],
+            'api catalog'   => ['isApiCatalogEnabled', Config::XML_API_CATALOG_ENABLED, [self::STORE_ID], $store],
+            'agent skills'  => ['isAgentSkillsEnabled', Config::XML_AGENT_SKILLS_ENABLED, [self::STORE_ID], $store],
+            'ai catalog'    => ['isAiCatalogEnabled', Config::XML_AI_CATALOG_ENABLED, [self::STORE_ID], $store],
             'ai robots'     => [
                 'isAiRobotsEnabled',
                 Config::XML_AI_ROBOTS_ENABLED,

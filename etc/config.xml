@@ -18,6 +18,15 @@
                 <enabled>0</enabled>
                 <disallowed>CCBot,Bytespider</disallowed>
             </ai_robots>
+            <api_catalog>
+                <enabled>0</enabled>
+            </api_catalog>
+            <agent_skills>
+                <enabled>0</enabled>
+            </agent_skills>
+            <ai_catalog>
+                <enabled>0</enabled>
+            </ai_catalog>
         </mageos_aeo>
     </default>
 </config>
