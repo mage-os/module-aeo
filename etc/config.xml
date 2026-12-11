@@ -18,6 +18,9 @@
                 <enabled>0</enabled>
                 <disallowed>CCBot,Bytespider</disallowed>
             </ai_robots>
+            <api_catalog>
+                <enabled>0</enabled>
+            </api_catalog>
         </mageos_aeo>
     </default>
 </config>

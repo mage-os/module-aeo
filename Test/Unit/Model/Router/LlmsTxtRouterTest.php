@@ -29,7 +29,12 @@ class LlmsTxtRouterTest extends TestCase
     /**
      * @var array<string, bool>
      */
-    private array $enabled = ['llms.txt' => true, 'llms-full.txt' => true, 'llms.jsonl' => true];
+    private array $enabled = [
+        'llms.txt' => true,
+        'llms-full.txt' => true,
+        'llms.jsonl' => true,
+        '.well-known/api-catalog' => true,
+    ];
 
     protected function setUp(): void
     {
@@ -38,6 +43,9 @@ class LlmsTxtRouterTest extends TestCase
         $config->method('isLlmsTxtEnabled')->willReturnCallback(fn () => $this->enabled['llms.txt']);
         $config->method('isLlmsFullTxtEnabled')->willReturnCallback(fn () => $this->enabled['llms-full.txt']);
         $config->method('isLlmsJsonlEnabled')->willReturnCallback(fn () => $this->enabled['llms.jsonl']);
+        $config->method('isApiCatalogEnabled')->willReturnCallback(
+            fn () => $this->enabled['.well-known/api-catalog']
+        );
         $this->router        = new LlmsTxtRouter($this->actionFactory, $config);
     }
 
@@ -87,6 +95,7 @@ class LlmsTxtRouterTest extends TestCase
             'llms.txt'      => ['/llms.txt', 'llms'],
             'llms-full.txt' => ['/llms-full.txt', 'llmsfull'],
             'llms.jsonl'    => ['/llms.jsonl', 'llmsjsonl'],
+            'api catalog'   => ['/.well-known/api-catalog', 'apicatalog'],
         ];
     }
 
@@ -117,6 +126,7 @@ class LlmsTxtRouterTest extends TestCase
             'llms.txt'      => ['llms.txt'],
             'llms-full.txt' => ['llms-full.txt'],
             'llms.jsonl'    => ['llms.jsonl'],
+            'api catalog'   => ['.well-known/api-catalog'],
         ];
     }
 
