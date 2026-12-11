@@ -24,6 +24,9 @@
             <agent_skills>
                 <enabled>0</enabled>
             </agent_skills>
+            <ai_catalog>
+                <enabled>0</enabled>
+            </ai_catalog>
         </mageos_aeo>
     </default>
 </config>

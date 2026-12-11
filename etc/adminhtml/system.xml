@@ -113,6 +113,17 @@ Crawlers not selected keep following your standard "User-agent: *" rules.</comme
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                 </field>
             </group>
+
+            <group id="ai_catalog" translate="label" type="text" sortOrder="60"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>AI Catalog</label>
+                <field id="enabled" translate="label comment" type="select"
+                       sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Publish /.well-known/ai-catalog.json</label>
+                    <comment>Lists this store view's API catalog and agent skills, while they are published, in an AI Catalog (ARD) at /.well-known/ai-catalog.json. Off by default.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
         </section>
     </system>
 </config>

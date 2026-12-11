@@ -35,6 +35,7 @@ class LlmsTxtRouterTest extends TestCase
         'llms.jsonl' => true,
         '.well-known/api-catalog' => true,
         '.well-known/agent-skills/index.json' => true,
+        '.well-known/ai-catalog.json' => true,
     ];
 
     protected function setUp(): void
@@ -49,6 +50,9 @@ class LlmsTxtRouterTest extends TestCase
         );
         $config->method('isAgentSkillsEnabled')->willReturnCallback(
             fn () => $this->enabled['.well-known/agent-skills/index.json']
+        );
+        $config->method('isAiCatalogEnabled')->willReturnCallback(
+            fn () => $this->enabled['.well-known/ai-catalog.json']
         );
         $this->router        = new LlmsTxtRouter($this->actionFactory, $config);
     }
@@ -101,6 +105,7 @@ class LlmsTxtRouterTest extends TestCase
             'llms.jsonl'    => ['/llms.jsonl', 'llmsjsonl'],
             'api catalog'   => ['/.well-known/api-catalog', 'apicatalog'],
             'agent skills'  => ['/.well-known/agent-skills/index.json', 'agentskills'],
+            'ai catalog'    => ['/.well-known/ai-catalog.json', 'aicatalog'],
         ];
     }
 
@@ -133,6 +138,7 @@ class LlmsTxtRouterTest extends TestCase
             'llms.jsonl'    => ['llms.jsonl'],
             'api catalog'   => ['.well-known/api-catalog'],
             'agent skills'  => ['.well-known/agent-skills/index.json'],
+            'ai catalog'    => ['.well-known/ai-catalog.json'],
         ];
     }
 

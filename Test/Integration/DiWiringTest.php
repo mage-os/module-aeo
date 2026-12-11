@@ -85,6 +85,7 @@ class DiWiringTest extends TestCase
             '/llms-full.txt',
             '/llms.jsonl',
             '/.well-known/api-catalog',
+            '/.well-known/ai-catalog.json',
             '/.well-known/agent-skills/index.json',
             '/.well-known/agent-skills/guest-checkout/SKILL.md',
             '/mageos-aeo/llms/index',

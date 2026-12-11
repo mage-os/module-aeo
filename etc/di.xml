@@ -59,6 +59,7 @@
                 <item name="llms_full" xsi:type="string">llms-full.txt</item>
                 <item name="llms_jsonl" xsi:type="string">llms.jsonl</item>
                 <item name="api_catalog" xsi:type="string">.well-known/api-catalog</item>
+                <item name="ai_catalog" xsi:type="string">.well-known/ai-catalog.json</item>
             </argument>
             <argument name="prefixes" xsi:type="array">
                 <!-- The internal controller URL, and /.well-known/agent-skills/ -->

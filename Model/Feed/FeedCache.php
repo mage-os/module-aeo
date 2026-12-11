@@ -31,6 +31,7 @@ class FeedCache
     public const TAG_LLMS_JSONL = 'MAGEOS_AEO_LLMS_JSONL';
     public const TAG_API_CATALOG = 'MAGEOS_AEO_API_CATALOG';
     public const TAG_AGENT_SKILLS = 'MAGEOS_AEO_AGENT_SKILLS';
+    public const TAG_AI_CATALOG   = 'MAGEOS_AEO_AI_CATALOG';
 
     private const GROUP_TAGS = [
         FeedRegenerator::GROUP_LLMS  => [self::TAG_LLMS, self::TAG_LLMS_FULL],
