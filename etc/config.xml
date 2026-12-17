@@ -18,6 +18,10 @@
                 <enabled>0</enabled>
                 <disallowed>CCBot,Bytespider</disallowed>
             </ai_robots>
+            <webmcp>
+                <enabled>0</enabled>
+                <origin_trial_tokens/>
+            </webmcp>
         </mageos_aeo>
     </default>
 </config>

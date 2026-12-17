@@ -22,6 +22,7 @@
             <directory>Observer</directory>
             <directory>Plugin</directory>
             <directory>Setup</directory>
+            <directory>ViewModel</directory>
         </include>
     </source>
 </phpunit>

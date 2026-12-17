@@ -1,3 +1,12 @@
 "Serve a machine-readable NDJSON product catalog (one JSON-LD Product per
 line) at /llms.jsonl. Off by default.","Serve a machine-readable NDJSON product catalogue (one JSON-LD Product per
 line) at /llms.jsonl. Off by default."
+"Let AI agents in the shopper's browser search the catalog, read a product and
+get the store's details through <a href=""https://webmachinelearning.github.io/webmcp/"" target=""_blank"">WebMCP</a>
+tools, instead of reading the page. The tools only read data, and only in browsers that support
+WebMCP. Product search and details use the catalog's GraphQL API, and are left out while
+Magento_CatalogGraphQl is disabled. Off by default.","Let AI agents in the shopper's browser search the catalogue, read a product and
+get the store's details through <a href=""https://webmachinelearning.github.io/webmcp/"" target=""_blank"">WebMCP</a>
+tools, instead of reading the page. The tools only read data, and only in browsers that support
+WebMCP. Product search and details use the catalogue's GraphQL API, and are left out while
+Magento_CatalogGraphQl is disabled. Off by default."

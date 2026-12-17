@@ -36,6 +36,8 @@ class OwnerRegistrationsTest extends TestCase
             'feeds/storage_dir',
             'ai_robots/enabled',
             'ai_robots/disallowed',
+            'webmcp/enabled',
+            'webmcp/origin_trial_tokens',
         ] as $field) {
             $this->assertContains('mageos_aeo/' . $field, $paths);
             $this->assertNotContains('mageos_seo_general/' . $field, $paths);

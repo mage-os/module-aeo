@@ -102,3 +102,22 @@ its meta description. A page not available in this store view is left out."
 "The storage directory ""%1"" has an empty part: separate its parts with single slashes.","The storage directory ""%1"" has an empty part: separate its parts with single slashes."
 "The storage directory ""%1"" is a path in remote storage: use letters, digits, ""."", ""_"" and ""-"", starting each part with a letter or digit.","The storage directory ""%1"" is a path in remote storage: use letters, digits, ""."", ""_"" and ""-"", starting each part with a letter or digit."
 "Remote storage names no bucket or region, so the feeds cannot be read from it.","Remote storage names no bucket or region, so the feeds cannot be read from it."
+"Browser Agent Tools (WebMCP)","Browser Agent Tools (WebMCP)"
+"Register WebMCP Tools","Register WebMCP Tools"
+"Let AI agents in the shopper's browser search the catalog, read a product and
+get the store's details through <a href=""https://webmachinelearning.github.io/webmcp/"" target=""_blank"">WebMCP</a>
+tools, instead of reading the page. The tools only read data, and only in browsers that support
+WebMCP. Product search and details use the catalog's GraphQL API, and are left out while
+Magento_CatalogGraphQl is disabled. Off by default.","Let AI agents in the shopper's browser search the catalog, read a product and
+get the store's details through <a href=""https://webmachinelearning.github.io/webmcp/"" target=""_blank"">WebMCP</a>
+tools, instead of reading the page. The tools only read data, and only in browsers that support
+WebMCP. Product search and details use the catalog's GraphQL API, and are left out while
+Magento_CatalogGraphQl is disabled. Off by default."
+"Origin Trial Tokens","Origin Trial Tokens"
+"Chrome and Edge only offer WebMCP to sites taking part in their Origin Trial.
+Register this store's domain for the trial and paste each token you receive on a line of its own;
+they are added to every page as <code>&lt;meta http-equiv=""origin-trial""&gt;</code>. Other browsers
+don't need a token.","Chrome and Edge only offer WebMCP to sites taking part in their Origin Trial.
+Register this store's domain for the trial and paste each token you receive on a line of its own;
+they are added to every page as <code>&lt;meta http-equiv=""origin-trial""&gt;</code>. Other browsers
+don't need a token."
