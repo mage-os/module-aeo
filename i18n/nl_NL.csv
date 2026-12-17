@@ -55,6 +55,9 @@ root: empty is <code>mageos_aeo/</code>, <code>/mnt/shared/feeds</code> is <code
 "Append AI Crawler Directives","AI-crawlerinstructies toevoegen"
 "Add a ""Disallow: /"" robots.txt group for each AI crawler selected below.
 Crawlers not selected keep following your standard ""User-agent: *"" rules.","Voeg een robots.txt-groep met ""Disallow: /"" toe voor elke hieronder geselecteerde AI-crawler. Niet-geselecteerde crawlers blijven je standaardregels voor ""User-agent: *"" volgen."
+"API Catalog","API-catalogus"
+"Publish /.well-known/api-catalog","Publiceer /.well-known/api-catalog"
+"Lists this store view's REST and GraphQL APIs at /.well-known/api-catalog (RFC 9727) and adds a Link header with rel=""api-catalog"" to the home page. Off by default.","Toont de REST- en GraphQL-API's van deze winkelweergave op /.well-known/api-catalog (RFC 9727) en voegt een Link-header met rel=""api-catalog"" toe aan de startpagina. Standaard uit."
 "Disallow These AI Crawlers","Deze AI-crawlers weigeren"
 "Selected crawlers get ""Disallow: /"". Crawlers not selected get no group of their own and follow your ""User-agent: *"" rules.","Geselecteerde crawlers krijgen ""Disallow: /"". Niet-geselecteerde crawlers krijgen geen eigen groep en volgen je regels voor ""User-agent: *""."
 "llms.txt and llms-full.txt","llms.txt en llms-full.txt"

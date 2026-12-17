@@ -11,8 +11,8 @@ use Magento\Framework\App\RouterInterface;
 use MageOS\Aeo\Model\Config;
 
 /**
- * Intercepts requests for /llms.txt and /llms-full.txt and forwards them
- * to the appropriate controllers without requiring URL rewrites.
+ * Intercepts requests for /llms.txt, /llms-full.txt, /llms.jsonl and /.well-known/api-catalog
+ * and forwards them to the appropriate controllers without requiring URL rewrites.
  *
  * Registered at sort order 15, before core's URL-rewrite router (20).
  */
@@ -26,6 +26,9 @@ class LlmsTxtRouter implements RouterInterface
         'llms.txt'      => ['module' => 'mageos-aeo', 'controller' => 'llms',      'action' => 'index'],
         'llms-full.txt' => ['module' => 'mageos-aeo', 'controller' => 'llmsfull',  'action' => 'index'],
         'llms.jsonl'    => ['module' => 'mageos-aeo', 'controller' => 'llmsjsonl', 'action' => 'index'],
+        '.well-known/api-catalog' => [
+            'module' => 'mageos-aeo', 'controller' => 'apicatalog', 'action' => 'index',
+        ],
     ];
 
     /**
@@ -61,9 +64,10 @@ class LlmsTxtRouter implements RouterInterface
 
         // Claim the path only while the file is enabled for the current store.
         $enabled = match ($path) {
-            'llms.txt'      => $this->aeoConfig->isLlmsTxtEnabled(),
-            'llms-full.txt' => $this->aeoConfig->isLlmsFullTxtEnabled(),
-            default         => $this->aeoConfig->isLlmsJsonlEnabled(),
+            'llms.txt'                => $this->aeoConfig->isLlmsTxtEnabled(),
+            'llms-full.txt'           => $this->aeoConfig->isLlmsFullTxtEnabled(),
+            'llms.jsonl'              => $this->aeoConfig->isLlmsJsonlEnabled(),
+            '.well-known/api-catalog' => $this->aeoConfig->isApiCatalogEnabled(),
         };
         if (!$enabled) {
             return null;
