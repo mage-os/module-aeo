@@ -11,7 +11,7 @@ read-only tools for the store view.
 
 | Tool | Input | Returns |
 | --- | --- | --- |
-| `search_products` | `query` (required), `limit` (1–20, default 5) | `total_count`, and for each product: `name`, `sku`, `type`, `url`, `in_stock`, `price` (`from`, `to`) |
+| `search_products` | `query` (required), `limit` (1–20, default 5) | `total_count`, and for each product: `name`, `sku`, `type`, `url`, `in_stock`, `price` (`from`, `to`). `omitted_count` when some matches can't be returned |
 | `get_product` | `sku` (required) | The above, plus the regular price, the short description and description as plain text (up to 4,000 characters), up to 5 images, for a configurable product its `options` and up to 100 `variants` (SKU, stock, option values), and for a grouped product up to 100 `items` (name, SKU, stock, price) |
 | `get_store_info` | none | `name`, `url`, `locale`, `currency`, `description`, and `links`: `search_url_template`, `contact`, `llms_txt` |
 
@@ -35,8 +35,11 @@ read-only tools for the store view.
   `Magento_CatalogUrlRewriteGraphQl`. While one of them is disabled, only `get_store_info` is
   registered.
 - The queries only ask for `options` and `variants` while `Magento_ConfigurableProductGraphQl` is
-  enabled, and for `items` while `Magento_GroupedProductGraphQl` is. Without a product type's module,
-  Magento's API can't return products of that type, and a search that finds one gets the API's error.
+  enabled, and for `items` while `Magento_GroupedProductGraphQl` is.
+- **Product types without GraphQL support**, such as the gift cards of some extensions, can't be
+  returned by Magento's API. `search_products` leaves them out, returns the other matches and gives
+  the number left out as `omitted_count`. `get_product` answers with an error. To have them returned,
+  the product type needs its own GraphQL module.
 
 ---
 

@@ -85,7 +85,20 @@
     }`;
 
     /**
+     * Whether an error only means the API couldn't return one of the products, which it then leaves
+     * empty in the list. That happens with product types that have no GraphQL support, e.g. the gift
+     * cards of some extensions, and the rest of the list is still good.
+     */
+    const isMissingProduct = (error, data) => {
+        const [field, list, index] = error.path || [];
+
+        return field === 'products' && list === 'items' && data?.products?.items?.[index] === null;
+    };
+
+    /**
      * Run a query against the store's GraphQL API, as a GET so shared caches can answer it.
+     *
+     * A product the API couldn't return is null in the result. Any other error fails the call.
      */
     const graphql = async (query, variables, signal) => {
         const url = new URL(config.graphqlUrl, window.location.href);
@@ -102,8 +115,9 @@
         }
 
         const body = await response.json();
-        if (Array.isArray(body.errors) && body.errors.length > 0) {
-            throw new Error(body.errors.map((error) => error.message).join(' '));
+        const errors = (body.errors || []).filter((error) => !isMissingProduct(error, body.data));
+        if (errors.length > 0) {
+            throw new Error(errors.map((error) => error.message).join(' '));
         }
 
         return body.data || {};
@@ -146,14 +160,23 @@
 
     /**
      * The highest price: a grouped product's most expensive item, or the API's maximum for the rest.
+     *
+     * Null when a grouped product's items are missing, as its highest price isn't known then. In
+     * production mode Magento only reports a response's first error, so there may be no error for it.
      */
-    const maximumPrice = (item) => groupItems(item)
-        .map((groupItem) => groupItem.price)
-        .filter(Boolean)
-        .reduce(
-            (highest, price) => (highest && highest.value >= price.value ? highest : price),
-            money(item.price_range?.maximum_price?.final_price)
-        );
+    const maximumPrice = (item) => {
+        if (item.items === null) {
+            return null;
+        }
+
+        return groupItems(item)
+            .map((groupItem) => groupItem.price)
+            .filter(Boolean)
+            .reduce(
+                (highest, price) => (highest && highest.value >= price.value ? highest : price),
+                money(item.price_range?.maximum_price?.final_price)
+            );
+    };
 
     const summary = (item) => ({
         name: item.name,
@@ -229,7 +252,8 @@
             title: 'Search products',
             description: 'Searches this store\'s catalog by keyword and returns the matching products with '
                 + 'their name, SKU, page URL, price range and whether they are in stock. Pass a SKU from '
-                + 'the results to get_product for the full details.',
+                + 'the results to get_product for the full details. omitted_count, when present, is how many '
+                + 'of the requested matches exist but could not be returned.',
             inputSchema: {
                 type: 'object',
                 properties: {
@@ -252,10 +276,14 @@
                 const limit = Math.min(Math.max(parseInt(input.limit, 10) || 5, 1), MAX_RESULTS);
                 const data = await graphql(SEARCH_QUERY, { search: query, pageSize: limit }, options.signal);
                 const result = data.products || {};
+                const items = result.items || [];
+                const products = items.filter(Boolean).map(summary);
+                const omitted = items.length - products.length;
 
                 return {
                     total_count: result.total_count || 0,
-                    products: (result.items || []).map(summary)
+                    products,
+                    ...(omitted > 0 ? { omitted_count: omitted } : {})
                 };
             }
         });
@@ -282,6 +310,9 @@
                 }
                 const data = await graphql(PRODUCT_QUERY, { sku }, options.signal);
                 const item = (data.products?.items || [])[0];
+                if (item === null) {
+                    throw new Error(`This store has a product with the SKU "${sku}", but can't return its details.`);
+                }
                 if (!item) {
                     throw new Error(`This store has no product with the SKU "${sku}".`);
                 }
