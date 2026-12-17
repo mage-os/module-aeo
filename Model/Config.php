@@ -9,7 +9,8 @@ use Magento\Store\Model\ScopeInterface;
 
 /**
  * Settings of the answer-engine documents: /llms.txt, /llms-full.txt and /llms.jsonl, where their
- * pre-generated files are stored, and the AI crawler directives appended to robots.txt.
+ * pre-generated files are stored, the AI crawler directives appended to robots.txt, and the
+ * API catalog at /.well-known/api-catalog, the agent skills, and the AI catalog.
  *
  * The rest of the SEO settings are MageOS_Seo's Model\Config's; the locale the llms documents show is
  * read there (Config::getLocaleCode()).
@@ -25,6 +26,9 @@ class Config
     public const XML_FEEDS_STORAGE_DIR    = 'mageos_aeo/feeds/storage_dir';
     public const XML_AI_ROBOTS_ENABLED    = 'mageos_aeo/ai_robots/enabled';
     public const XML_AI_ROBOTS_DISALLOWED = 'mageos_aeo/ai_robots/disallowed';
+    public const XML_API_CATALOG_ENABLED  = 'mageos_aeo/api_catalog/enabled';
+    public const XML_AGENT_SKILLS_ENABLED = 'mageos_aeo/agent_skills/enabled';
+    public const XML_AI_CATALOG_ENABLED   = 'mageos_aeo/ai_catalog/enabled';
 
     /**
      * @param ScopeConfigInterface $scopeConfig
@@ -74,6 +78,51 @@ class Config
     {
         return (bool) $this->scopeConfig->getValue(
             self::XML_LLMS_JSONL_ENABLED,
+            ScopeInterface::SCOPE_STORE,
+            $storeId
+        );
+    }
+
+    /**
+     * Check if /.well-known/api-catalog and the home page Link header are published.
+     *
+     * @param int|string|null $storeId
+     * @return bool
+     */
+    public function isApiCatalogEnabled(int|string|null $storeId = null): bool
+    {
+        return (bool) $this->scopeConfig->getValue(
+            self::XML_API_CATALOG_ENABLED,
+            ScopeInterface::SCOPE_STORE,
+            $storeId
+        );
+    }
+
+    /**
+     * Check if /.well-known/agent-skills is published.
+     *
+     * @param int|string|null $storeId
+     * @return bool
+     */
+    public function isAgentSkillsEnabled(int|string|null $storeId = null): bool
+    {
+        return (bool) $this->scopeConfig->getValue(
+            self::XML_AGENT_SKILLS_ENABLED,
+            ScopeInterface::SCOPE_STORE,
+            $storeId
+        );
+    }
+
+    /**
+     * Check if /.well-known/ai-catalog.json is published.
+     *
+     * @param int|string|null $storeId
+     * @return bool
+     */
+    public function isAiCatalogEnabled(int|string|null $storeId = null): bool
+    {
+        return (bool) $this->scopeConfig->getValue(
+            self::XML_AI_CATALOG_ENABLED,
             ScopeInterface::SCOPE_STORE,
             $storeId
         );

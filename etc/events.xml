@@ -58,6 +58,14 @@
         <observer name="mageos_aeo_invalidate_llms_on_organization_delete"
                   instance="MageOS\Aeo\Observer\InvalidateLlmsTxtCache"/>
     </event>
+    <event name="mageos_seo_organization_save_commit_after">
+        <observer name="mageos_aeo_purge_ai_catalog_on_organization_save"
+                  instance="MageOS\Aeo\Observer\PurgeAiCatalogOnChange"/>
+    </event>
+    <event name="mageos_seo_organization_delete_commit_after">
+        <observer name="mageos_aeo_purge_ai_catalog_on_organization_delete"
+                  instance="MageOS\Aeo\Observer\PurgeAiCatalogOnChange"/>
+    </event>
 
     <!--
         A page's robots directive decides whether the feeds list it (Leave Out NOINDEX Pages,
@@ -98,12 +106,24 @@
         <!-- robots.txt carries the AI crawler settings: every store view's is purged (review M5). -->
         <observer name="mageos_aeo_purge_robots_txt_on_config_save"
                   instance="MageOS\Aeo\Observer\PurgeRobotsTxtOnConfigChange"/>
+        <observer name="mageos_aeo_purge_api_catalog_on_config_save"
+                  instance="MageOS\Aeo\Observer\PurgeApiCatalogOnConfigChange"/>
+        <observer name="mageos_aeo_purge_agent_skills_on_config_save"
+                  instance="MageOS\Aeo\Observer\PurgeAgentSkillsOnConfigChange"/>
+        <observer name="mageos_aeo_purge_ai_catalog_on_config_save"
+                  instance="MageOS\Aeo\Observer\PurgeAiCatalogOnChange"/>
     </event>
     <event name="config_data_delete_after">
         <observer name="mageos_aeo_refresh_feeds_on_config_delete"
                   instance="MageOS\Aeo\Observer\RefreshFeedsOnConfigChange"/>
         <observer name="mageos_aeo_purge_robots_txt_on_config_delete"
                   instance="MageOS\Aeo\Observer\PurgeRobotsTxtOnConfigChange"/>
+        <observer name="mageos_aeo_purge_api_catalog_on_config_delete"
+                  instance="MageOS\Aeo\Observer\PurgeApiCatalogOnConfigChange"/>
+        <observer name="mageos_aeo_purge_agent_skills_on_config_delete"
+                  instance="MageOS\Aeo\Observer\PurgeAgentSkillsOnConfigChange"/>
+        <observer name="mageos_aeo_purge_ai_catalog_on_config_delete"
+                  instance="MageOS\Aeo\Observer\PurgeAiCatalogOnChange"/>
     </event>
 
     <!--

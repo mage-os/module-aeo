@@ -80,7 +80,17 @@ class DiWiringTest extends TestCase
     {
         $publicPaths = Bootstrap::getObjectManager()->get(PublicPaths::class);
 
-        foreach (['/llms.txt', '/llms-full.txt', '/llms.jsonl', '/mageos-aeo/llms/index'] as $path) {
+        $paths = [
+            '/llms.txt',
+            '/llms-full.txt',
+            '/llms.jsonl',
+            '/.well-known/api-catalog',
+            '/.well-known/ai-catalog.json',
+            '/.well-known/agent-skills/index.json',
+            '/.well-known/agent-skills/guest-checkout/SKILL.md',
+            '/mageos-aeo/llms/index',
+        ];
+        foreach ($paths as $path) {
             $this->assertTrue($publicPaths->isPublicPath($path), $path);
         }
     }

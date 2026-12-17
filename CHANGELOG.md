@@ -12,6 +12,20 @@ before 2026-10-02. Its history up to then is kept in that repository.
 
 ## [Unreleased]
 
+### Added
+
+- **`/.well-known/ai-catalog.json`.** An AI Catalog (ARD) listing this store view's API catalog and
+  agent skills while they are published. Built on request, cached under one tag and purged when a
+  value it shows changes. Off by default (`mageos_aeo/ai_catalog/enabled`).
+- **`/.well-known/agent-skills/`.** Skills that tell agents how to search this store view, read
+  product details, check out as a guest and find store information, with an index at `index.json`.
+  Built on request, cached under one tag and purged when a value they show changes. Off by default
+  (`mageos_aeo/agent_skills/enabled`).
+- **`/.well-known/api-catalog`.** An RFC 9727 linkset of this store view's REST and GraphQL APIs,
+  plus a `Link: rel="api-catalog"` header on the home page. Off by default
+  (`mageos_aeo/api_catalog/enabled`). Scanners that look for an API catalog and that Link header
+  can read both once it is switched on.
+
 ## [1.1.2] 2026-10-29
 
 ### Fixed
