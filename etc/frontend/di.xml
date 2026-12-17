@@ -20,4 +20,9 @@
         </arguments>
     </type>
 
+    <type name="Magento\Cms\Controller\Index\Index">
+        <plugin name="mageos_aeo_api_catalog_link_header"
+                type="MageOS\Aeo\Plugin\Cms\AddApiCatalogLinkHeader"/>
+    </type>
+
 </config>

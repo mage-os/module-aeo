@@ -54,14 +54,16 @@
     <type name="MageOS\Seo\Api\Router\PublicPathsInterface">
         <arguments>
             <argument name="paths" xsi:type="array">
-                <!-- The llms documents (Model\Router\LlmsTxtRouter) -->
+                <!-- The llms documents and /.well-known/api-catalog (Model\Router\LlmsTxtRouter) -->
                 <item name="llms" xsi:type="string">llms.txt</item>
                 <item name="llms_full" xsi:type="string">llms-full.txt</item>
                 <item name="llms_jsonl" xsi:type="string">llms.jsonl</item>
+                <item name="api_catalog" xsi:type="string">.well-known/api-catalog</item>
             </argument>
             <argument name="prefixes" xsi:type="array">
-                <!-- The internal controller URL, which the canonical-path redirect sends back -->
+                <!-- The internal controller URL, and /.well-known/agent-skills/ -->
                 <item name="aeo_front_name" xsi:type="string">mageos-aeo/</item>
+                <item name="agent_skills" xsi:type="string">.well-known/agent-skills/</item>
             </argument>
         </arguments>
     </type>

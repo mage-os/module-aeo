@@ -29,7 +29,13 @@ class LlmsTxtRouterTest extends TestCase
     /**
      * @var array<string, bool>
      */
-    private array $enabled = ['llms.txt' => true, 'llms-full.txt' => true, 'llms.jsonl' => true];
+    private array $enabled = [
+        'llms.txt' => true,
+        'llms-full.txt' => true,
+        'llms.jsonl' => true,
+        '.well-known/api-catalog' => true,
+        '.well-known/agent-skills/index.json' => true,
+    ];
 
     protected function setUp(): void
     {
@@ -38,6 +44,12 @@ class LlmsTxtRouterTest extends TestCase
         $config->method('isLlmsTxtEnabled')->willReturnCallback(fn () => $this->enabled['llms.txt']);
         $config->method('isLlmsFullTxtEnabled')->willReturnCallback(fn () => $this->enabled['llms-full.txt']);
         $config->method('isLlmsJsonlEnabled')->willReturnCallback(fn () => $this->enabled['llms.jsonl']);
+        $config->method('isApiCatalogEnabled')->willReturnCallback(
+            fn () => $this->enabled['.well-known/api-catalog']
+        );
+        $config->method('isAgentSkillsEnabled')->willReturnCallback(
+            fn () => $this->enabled['.well-known/agent-skills/index.json']
+        );
         $this->router        = new LlmsTxtRouter($this->actionFactory, $config);
     }
 
@@ -87,6 +99,8 @@ class LlmsTxtRouterTest extends TestCase
             'llms.txt'      => ['/llms.txt', 'llms'],
             'llms-full.txt' => ['/llms-full.txt', 'llmsfull'],
             'llms.jsonl'    => ['/llms.jsonl', 'llmsjsonl'],
+            'api catalog'   => ['/.well-known/api-catalog', 'apicatalog'],
+            'agent skills'  => ['/.well-known/agent-skills/index.json', 'agentskills'],
         ];
     }
 
@@ -117,6 +131,8 @@ class LlmsTxtRouterTest extends TestCase
             'llms.txt'      => ['llms.txt'],
             'llms-full.txt' => ['llms-full.txt'],
             'llms.jsonl'    => ['llms.jsonl'],
+            'api catalog'   => ['.well-known/api-catalog'],
+            'agent skills'  => ['.well-known/agent-skills/index.json'],
         ];
     }
 
@@ -130,5 +146,58 @@ class LlmsTxtRouterTest extends TestCase
         $this->actionFactory->expects($this->never())->method('create');
 
         $this->assertNull($this->router->match($this->request('/' . $file)));
+    }
+
+    public function testASkillPathForwardsWithTheName(): void
+    {
+        $request = $this->requestMock('/.well-known/agent-skills/guest-checkout/SKILL.md');
+        $request->expects($this->once())->method('setModuleName')->with('mageos-aeo')->willReturnSelf();
+        $request->expects($this->once())->method('setControllerName')->with('agentskills')->willReturnSelf();
+        $request->expects($this->once())->method('setActionName')->with('skill')->willReturnSelf();
+        $request->expects($this->once())->method('setParam')->with('name', 'guest-checkout')->willReturnSelf();
+        $request->method('setAlias')->willReturnSelf();
+
+        $action = $this->createStub(ActionInterface::class);
+        $this->actionFactory->expects($this->once())->method('create')->willReturn($action);
+
+        $this->assertSame($action, $this->router->match($request));
+    }
+
+    public function testAnUnknownSkillNameIsNotClaimed(): void
+    {
+        $this->actionFactory->expects($this->never())->method('create');
+
+        $this->assertNull($this->router->match($this->request('/.well-known/agent-skills/nope/SKILL.md')));
+    }
+
+    public function testATrailingSlashIsClaimedSoTheControllerRedirectsIt(): void
+    {
+        $request = $this->requestMock('/.well-known/agent-skills/guest-checkout/SKILL.md/');
+        $request->method('setModuleName')->willReturnSelf();
+        $request->method('setControllerName')->willReturnSelf();
+        $request->method('setActionName')->willReturnSelf();
+        $request->expects($this->once())->method('setParam')->with('name', 'guest-checkout')->willReturnSelf();
+        $request->method('setAlias')->willReturnSelf();
+
+        $action = $this->createStub(ActionInterface::class);
+        $this->actionFactory->expects($this->once())->method('create')->willReturn($action);
+
+        $this->assertSame($action, $this->router->match($request));
+    }
+
+    public function testAnotherPathUnderTheSkillsPrefixIsNotClaimed(): void
+    {
+        $this->actionFactory->expects($this->never())->method('create');
+
+        $this->assertNull($this->router->match($this->request('/.well-known/agent-skills/guest-checkout/notes.md')));
+    }
+
+    public function testAgentSkillsOffIsNotClaimed(): void
+    {
+        $this->enabled['.well-known/agent-skills/index.json'] = false;
+        $this->actionFactory->expects($this->never())->method('create');
+
+        $this->assertNull($this->router->match($this->request('/.well-known/agent-skills/index.json')));
+        $this->assertNull($this->router->match($this->request('/.well-known/agent-skills/guest-checkout/SKILL.md')));
     }
 }

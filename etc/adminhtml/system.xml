@@ -91,6 +91,28 @@ Crawlers not selected keep following your standard "User-agent: *" rules.</comme
                     <depends><field id="enabled">1</field></depends>
                 </field>
             </group>
+
+            <group id="api_catalog" translate="label" type="text" sortOrder="40"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>API Catalog</label>
+                <field id="enabled" translate="label comment" type="select"
+                       sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Publish /.well-known/api-catalog</label>
+                    <comment>Lists this store view's REST and GraphQL APIs at /.well-known/api-catalog (RFC 9727) and adds a Link header with rel="api-catalog" to the home page. Off by default.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+
+            <group id="agent_skills" translate="label" type="text" sortOrder="50"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Agent Skills</label>
+                <field id="enabled" translate="label comment" type="select"
+                       sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Publish /.well-known/agent-skills</label>
+                    <comment>Publishes skills that tell AI agents how to search this store view, read product details, check out as a guest and find store information, with an index at /.well-known/agent-skills/index.json. Off by default.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
         </section>
     </system>
 </config>
