@@ -40,6 +40,9 @@ class WebMcp implements ArgumentInterface
     /** The module that adds a configurable product's options and variants to the schema. */
     public const CONFIGURABLE_GRAPHQL_MODULE = 'Magento_ConfigurableProductGraphQl';
 
+    /** The module that adds a grouped product's items to the schema. */
+    public const GROUPED_GRAPHQL_MODULE = 'Magento_GroupedProductGraphQl';
+
     /**
      * @param Config $config
      * @param StorefrontSettingsInterface $seoSettings
@@ -85,9 +88,9 @@ class WebMcp implements ArgumentInterface
      *
      * `graphqlUrl` is null while one of the catalog's GraphQL modules is disabled, and the script then
      * leaves out the tools that need it. `configurableProducts` says whether the product query can ask
-     * for a configurable product's options and variants. The `store` part is what get_store_info
-     * returns as it is; a link that isn't available (llms.txt switched off, the contact form disabled)
-     * is left out of it.
+     * for a configurable product's options and variants, `groupedProducts` whether the queries can ask
+     * for a grouped product's items. The `store` part is what get_store_info returns as it is; a link
+     * that isn't available (llms.txt switched off, the contact form disabled) is left out of it.
      *
      * @return array<string,mixed>
      */
@@ -128,6 +131,7 @@ class WebMcp implements ArgumentInterface
                 ? $store->getBaseUrl(UrlInterface::URL_TYPE_WEB) . 'graphql'
                 : null,
             'configurableProducts' => $this->moduleManager->isEnabled(self::CONFIGURABLE_GRAPHQL_MODULE),
+            'groupedProducts'      => $this->moduleManager->isEnabled(self::GROUPED_GRAPHQL_MODULE),
             'store'                => $info + ['links' => $links],
         ];
     }

@@ -37,6 +37,7 @@ class WebMcpTest extends TestCase
             'baseUrl'              => 'https://shop.example/nl/',
             'graphqlUrl'           => 'https://shop.example/graphql',
             'configurableProducts' => true,
+            'groupedProducts'      => true,
             'store'                => [
                 'name'        => 'Example Shop',
                 'url'         => 'https://shop.example/nl/',
@@ -62,7 +63,7 @@ class WebMcpTest extends TestCase
     #[DataProvider('catalogGraphqlModules')]
     public function testThereIsNoGraphqlEndpointWhileACatalogGraphqlModuleIsDisabled(string $module): void
     {
-        $enabled = array_diff([...WebMcp::CATALOG_GRAPHQL_MODULES, WebMcp::CONFIGURABLE_GRAPHQL_MODULE], [$module]);
+        $enabled = array_diff(self::allModules(), [$module]);
 
         $this->assertNull($this->viewModel(modules: $enabled)->getScriptConfig()['graphqlUrl']);
     }
@@ -79,17 +80,50 @@ class WebMcpTest extends TestCase
     }
 
     /**
-     * Without Magento_ConfigurableProductGraphQl the product query can't ask for options and
-     * variants, but the tools are still offered.
+     * Without the GraphQL module of a product type the queries can't ask for that type's fields, but
+     * the tools are still offered, and the other type keeps its own.
      *
+     * @param string $module
+     * @param bool $configurable
+     * @param bool $grouped
      * @return void
      */
-    public function testConfigurableProductsAreLeftOutOfTheQueryWithoutTheirGraphqlModule(): void
-    {
-        $config = $this->viewModel(modules: WebMcp::CATALOG_GRAPHQL_MODULES)->getScriptConfig();
+    #[DataProvider('productTypeGraphqlModules')]
+    public function testAProductTypeIsLeftOutOfTheQueriesWithoutItsGraphqlModule(
+        string $module,
+        bool $configurable,
+        bool $grouped
+    ): void {
+        $config = $this->viewModel(modules: array_diff(self::allModules(), [$module]))->getScriptConfig();
 
         $this->assertSame('https://shop.example/graphql', $config['graphqlUrl']);
-        $this->assertFalse($config['configurableProducts']);
+        $this->assertSame($configurable, $config['configurableProducts']);
+        $this->assertSame($grouped, $config['groupedProducts']);
+    }
+
+    /**
+     * @return array<string,array{string,bool,bool}>
+     */
+    public static function productTypeGraphqlModules(): array
+    {
+        return [
+            'configurable' => [WebMcp::CONFIGURABLE_GRAPHQL_MODULE, false, true],
+            'grouped'      => [WebMcp::GROUPED_GRAPHQL_MODULE, true, false],
+        ];
+    }
+
+    /**
+     * Every module the script's queries can use.
+     *
+     * @return string[]
+     */
+    private static function allModules(): array
+    {
+        return [
+            ...WebMcp::CATALOG_GRAPHQL_MODULES,
+            WebMcp::CONFIGURABLE_GRAPHQL_MODULE,
+            WebMcp::GROUPED_GRAPHQL_MODULE,
+        ];
     }
 
     /**
@@ -197,7 +231,7 @@ class WebMcpTest extends TestCase
         );
 
         $moduleManager = $this->createStub(ModuleManager::class);
-        $modules ??= [...WebMcp::CATALOG_GRAPHQL_MODULES, WebMcp::CONFIGURABLE_GRAPHQL_MODULE];
+        $modules ??= self::allModules();
         $moduleManager->method('isEnabled')->willReturnCallback(
             static fn (string $module): bool => \in_array($module, $modules, true)
         );

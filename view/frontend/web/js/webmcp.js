@@ -30,6 +30,20 @@
     const MAX_DESCRIPTION_LENGTH = 4000;
     const MAX_IMAGES = 5;
     const MAX_VARIANTS = 100;
+    const MAX_GROUP_ITEMS = 100;
+
+    // The products a grouped product consists of, each with its own price, while
+    // Magento_GroupedProductGraphQl puts them in the schema. Its price_range can't replace them:
+    // Magento gives the cheapest item's price as the maximum too.
+    const groupedFields = (productFields) => (config.groupedProducts ? `
+                ... on GroupedProduct {
+                    items {
+                        product {
+                            ${productFields}
+                            price_range { minimum_price { final_price { value currency } } }
+                        }
+                    }
+                }` : '');
 
     const SEARCH_QUERY = `query MageOsAeoSearchProducts($search: String!, $pageSize: Int!) {
         products(search: $search, pageSize: $pageSize) {
@@ -39,7 +53,7 @@
                 price_range {
                     minimum_price { final_price { value currency } }
                     maximum_price { final_price { value currency } }
-                }
+                }${groupedFields('')}
             }
         }
     }`;
@@ -65,7 +79,7 @@
                     }
                     maximum_price { final_price { value currency } }
                 }
-                media_gallery { url label }${CONFIGURABLE_FIELDS}
+                media_gallery { url label }${CONFIGURABLE_FIELDS}${groupedFields('name sku stock_status')}
             }
         }
     }`;
@@ -117,6 +131,30 @@
         return plain.length > maxLength ? `${plain.slice(0, maxLength - 1)}…` : plain;
     };
 
+    /**
+     * A grouped product's items. The API leaves out those the store view doesn't offer, e.g. disabled
+     * ones; its schema also allows an item without a product, which says nothing to the agent.
+     */
+    const groupItems = (item) => (item.items || [])
+        .filter((entry) => entry && entry.product)
+        .map(({ product }) => ({
+            name: product.name,
+            sku: product.sku,
+            in_stock: product.stock_status === 'IN_STOCK',
+            price: money(product.price_range?.minimum_price?.final_price)
+        }));
+
+    /**
+     * The highest price: a grouped product's most expensive item, or the API's maximum for the rest.
+     */
+    const maximumPrice = (item) => groupItems(item)
+        .map((groupItem) => groupItem.price)
+        .filter(Boolean)
+        .reduce(
+            (highest, price) => (highest && highest.value >= price.value ? highest : price),
+            money(item.price_range?.maximum_price?.final_price)
+        );
+
     const summary = (item) => ({
         name: item.name,
         sku: item.sku,
@@ -125,7 +163,7 @@
         in_stock: item.stock_status === 'IN_STOCK',
         price: {
             from: money(item.price_range?.minimum_price?.final_price),
-            to: money(item.price_range?.maximum_price?.final_price)
+            to: maximumPrice(item)
         }
     });
 
@@ -150,6 +188,9 @@
                 in_stock: variant.product?.stock_status === 'IN_STOCK',
                 options: Object.fromEntries((variant.attributes || []).map((a) => [a.code, a.label]))
             }));
+        }
+        if (Array.isArray(item.items)) {
+            product.items = groupItems(item).slice(0, MAX_GROUP_ITEMS);
         }
 
         return product;
@@ -223,8 +264,9 @@
             name: 'get_product',
             title: 'Get product details',
             description: 'Returns one product of this store by its SKU: name, page URL, prices, stock, '
-                + 'description, images and, for products with options such as size or color, the options '
-                + 'and the SKU and stock of each variant.',
+                + 'description and images. For products with options such as size or color, also the options '
+                + 'and the SKU and stock of each variant. For products sold as a group of items, such as '
+                + 'one drink in several bottle sizes, also the name, SKU, price and stock of each item.',
             inputSchema: {
                 type: 'object',
                 properties: {

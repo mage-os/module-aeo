@@ -12,7 +12,7 @@ read-only tools for the store view.
 | Tool | Input | Returns |
 | --- | --- | --- |
 | `search_products` | `query` (required), `limit` (1–20, default 5) | `total_count`, and for each product: `name`, `sku`, `type`, `url`, `in_stock`, `price` (`from`, `to`) |
-| `get_product` | `sku` (required) | The above, plus the regular price, the short description and description as plain text (up to 4,000 characters), up to 5 images, and for a configurable product its `options` and up to 100 `variants` (SKU, stock, option values) |
+| `get_product` | `sku` (required) | The above, plus the regular price, the short description and description as plain text (up to 4,000 characters), up to 5 images, for a configurable product its `options` and up to 100 `variants` (SKU, stock, option values), and for a grouped product up to 100 `items` (name, SKU, stock, price) |
 | `get_store_info` | none | `name`, `url`, `locale`, `currency`, `description`, and `links`: `search_url_template`, `contact`, `llms_txt` |
 
 - **Read-only.** Every tool is marked `readOnlyHint`. None changes the cart, the account or
@@ -21,6 +21,10 @@ read-only tools for the store view.
   anonymous visitor would: products enabled and visible in the store view, at the prices a guest
   gets. The queries are sent as `GET`, so Varnish or Fastly can answer them like any other GraphQL
   query.
+- **Grouped products** have a price per item. `price` runs from the cheapest item to the most
+  expensive one, in both product tools. Magento's own `price_range` gives the cheapest item's price
+  as the maximum too, so the tools read the items' prices instead. An item the store view doesn't
+  offer, e.g. a disabled one, is left out.
 - **Errors are results.** A tool that can't answer returns `{ "error": "…" }`, e.g. for an unknown
   SKU. WebMCP hides the reason of a failed call from the agent, so a thrown error would only reach it
   as "Tool execution failed".
@@ -29,8 +33,10 @@ read-only tools for the store view.
   `/llms.txt` is on.
 - The product tools need `Magento_CatalogGraphQl`, `Magento_CatalogInventoryGraphQl` and
   `Magento_CatalogUrlRewriteGraphQl`. While one of them is disabled, only `get_store_info` is
-  registered. Without `Magento_ConfigurableProductGraphQl`, `get_product` leaves out options and
-  variants.
+  registered.
+- The queries only ask for `options` and `variants` while `Magento_ConfigurableProductGraphQl` is
+  enabled, and for `items` while `Magento_GroupedProductGraphQl` is. Without a product type's module,
+  Magento's API can't return products of that type, and a search that finds one gets the API's error.
 
 ---
 
