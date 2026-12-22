@@ -17,11 +17,20 @@ before 2026-10-02. Its history up to then is kept in that repository.
 - **Content signals in `robots.txt`** ([#13](https://github.com/mage-os/module-aeo/issues/13)).
   **Append Content Signals** (AI Crawler robots.txt Directives, default No) adds a
   `Content-Signal` line ([contentsignals.org](https://contentsignals.org/)) to the store's first
-  `User-agent: *` group, or, without one, a `User-agent: *` group with only that line after the
-  AI crawler groups. **Search Engines**, **AI Input** and **AI Training** are each Yes, No or Not
+  `User-agent: *` group, or, without one, a `User-agent: *` group with only that line at the end of
+  the file. **Search Engines**, **AI Input** and **AI Training** are each Yes, No or Not
   Stated (left out); defaults `search=yes, ai-input=yes, ai-train=no`
   (`mageos_aeo/ai_robots/content_signal_*`). Crawlers with a group of their own do not see the
   signal. Like the other settings of the group, a change purges every store view's robots.txt.
+
+### Fixed
+
+- **The AI crawler directives no longer block other crawlers**
+  ([#25](https://github.com/mage-os/module-aeo/issues/25)). They came after the store's own
+  robots.txt content, so a last store group without `Allow` or `Disallow`, for example only a
+  `Crawl-delay`, merged with them and took their `Disallow: /`. For a `User-agent: *` group, that
+  blocked every crawler, including Googlebot. The AI crawler groups now come first. Flush the page
+  cache after updating, or a cached robots.txt keeps the old order until it expires.
 
 ## [1.1.2] 2026-10-29
 

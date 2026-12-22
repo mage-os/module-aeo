@@ -9,13 +9,17 @@ use MageOS\Aeo\Model\Config;
 use MageOS\Aeo\Model\Config\Source\AiBots;
 
 /**
- * Appends per-user-agent AI crawler directives to robots.txt.
+ * Adds per-user-agent AI crawler directives to robots.txt.
  *
  * Emits a "Disallow: /" group only for AI user-agents on the configured disallow list. Allowed
  * bots get no group of their own: under robots.txt group-matching semantics a crawler obeys only
  * its most specific User-agent group, so giving an allowed bot an "Allow: /" group would exempt
- * it from every rule in the store's "User-agent: *" group. Disabled by default; appends nothing
+ * it from every rule in the store's "User-agent: *" group. Disabled by default; adds nothing
  * when disabled so the store's robots.txt is unchanged.
+ *
+ * The groups go before the store's content. Only the last group of a robots.txt may have no rules
+ * (RFC 9309, section 2.1): after a store group with, say, only a Crawl-delay, crawlers would read
+ * both as one group and apply the "Disallow: /" to the store's user-agents too.
  *
  * Also adds a Content-Signal line (contentsignals.org) to the store's first "User-agent: *" group,
  * or, when it has none, appends one with only that line. Crawlers with a group of their own follow
@@ -34,7 +38,7 @@ class AppendAiDirectivesPlugin
     }
 
     /**
-     * Append AI crawler directives after the standard robots.txt content.
+     * Add the AI crawler directives before the standard robots.txt content, and the content signal.
      *
      * @param Robots $subject
      * @param string|null $result
@@ -58,12 +62,18 @@ class AppendAiDirectivesPlugin
             }
         }
 
-        $blocks = array_filter([$this->buildAiDirectives(), $signalGroup]);
-        if ($blocks === []) {
+        $aiDirectives = $this->buildAiDirectives();
+        if ($aiDirectives === '' && $signalGroup === '') {
             return $result;
         }
 
-        return rtrim($result) . "\n\n" . implode("\n\n", $blocks) . "\n";
+        if ($aiDirectives !== '' && str_starts_with($result, "\u{FEFF}")) {
+            // Crawlers skip a byte order mark only at the start of the file. Further down, it would
+            // hide the store's first line from them.
+            $result = substr($result, 3);
+        }
+
+        return implode("\n\n", array_filter([$aiDirectives, rtrim($result), $signalGroup])) . "\n";
     }
 
     /**
