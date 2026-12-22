@@ -75,17 +75,54 @@ class AppendAiDirectivesPluginTest extends TestCase
         $this->assertSame('Existing', $this->plugin->afterGetData($robots, 'Existing'));
     }
 
-    public function testAfterGetDataAppendsDirectivesWhenEnabled(): void
-    {
+    /**
+     * The AI crawler groups come first: a last store group without rules would merge with a group after it and take
+     * its "Disallow: /".
+     *
+     * @dataProvider storeRobotsTxt
+     * @param string|null $robotsTxt
+     * @param string $expected
+     * @return void
+     */
+    #[DataProvider('storeRobotsTxt')]
+    public function testAfterGetDataPutsTheAiDirectivesBeforeTheStoreContent(
+        ?string $robotsTxt,
+        string $expected
+    ): void {
         $this->config->method('isAiRobotsEnabled')->willReturn(true);
         $this->config->method('getAiDisallowedBots')->willReturn(['CCBot']);
         $robots = $this->createStub(\Magento\Robots\Model\Robots::class);
 
-        $result = $this->plugin->afterGetData($robots, "User-agent: *\nAllow: /");
+        $this->assertSame($expected, $this->plugin->afterGetData($robots, $robotsTxt));
+    }
 
-        $this->assertStringStartsWith("User-agent: *\nAllow: /\n\n", $result);
-        $this->assertStringContainsString('User-agent: CCBot', $result);
-        $this->assertStringEndsWith("\n", $result);
+    /**
+     * @return array<string,array{0:string|null,1:string}>
+     */
+    public static function storeRobotsTxt(): array
+    {
+        $directives = "# AI crawlers (managed by MageOS_Aeo)\nUser-agent: CCBot\nDisallow: /\n";
+
+        return [
+            'last group with rules' => [
+                "User-agent: *\nAllow: /",
+                $directives . "\nUser-agent: *\nAllow: /\n",
+            ],
+            'last wildcard group without rules' => [
+                "User-agent: *\nCrawl-delay: 10\n",
+                $directives . "\nUser-agent: *\nCrawl-delay: 10\n",
+            ],
+            'last named group without rules' => [
+                "User-agent: *\nDisallow: /a/\n\nUser-agent: Bingbot\nCrawl-delay: 10\n",
+                $directives . "\nUser-agent: *\nDisallow: /a/\n\nUser-agent: Bingbot\nCrawl-delay: 10\n",
+            ],
+            'byte order mark, valid only at the start of the file' => [
+                "\u{FEFF}User-agent: *\nDisallow: /a/\n",
+                $directives . "\nUser-agent: *\nDisallow: /a/\n",
+            ],
+            'empty' => ['', $directives],
+            'null' => [null, $directives],
+        ];
     }
 
     public function testContentSignalIsEmptyWhenDisabled(): void
@@ -169,8 +206,11 @@ class AppendAiDirectivesPluginTest extends TestCase
 
         $result = $this->plugin->afterGetData($robots, "User-agent: Googlebot\nDisallow: /a/");
 
-        $this->assertStringStartsWith("User-agent: Googlebot\nDisallow: /a/\n\n# AI crawlers", $result);
-        $this->assertStringContainsString("Disallow: /\n\n# Content signals", $result);
+        $this->assertStringStartsWith('# AI crawlers', $result);
+        $this->assertStringContainsString(
+            "Disallow: /\n\nUser-agent: Googlebot\nDisallow: /a/\n\n# Content signals",
+            $result
+        );
         $this->assertStringEndsWith("User-agent: *\nContent-Signal: ai-train=no\n", $result);
     }
 
@@ -185,8 +225,8 @@ class AppendAiDirectivesPluginTest extends TestCase
         $result = $this->plugin->afterGetData($robots, "User-agent: *\nAllow: /");
 
         $this->assertSame(
-            "User-agent: *\nContent-Signal: search=yes\nAllow: /\n\n# AI crawlers (managed by MageOS_Aeo)\n"
-                . "User-agent: CCBot\nDisallow: /\n",
+            "# AI crawlers (managed by MageOS_Aeo)\nUser-agent: CCBot\nDisallow: /\n\n"
+                . "User-agent: *\nContent-Signal: search=yes\nAllow: /\n",
             $result
         );
     }

@@ -81,6 +81,10 @@ them to appear; to build them straight away, run `bin/magento seo:rebuild -g llm
 | Feed Storage | Where the pre-generated feeds are written | *(empty — `var/mageos_aeo`)* |
 | AI Crawler robots.txt | Append directives, disallow list, append content signals, `search` / `ai-input` / `ai-train` | **No** / CCBot,Bytespider / **No** / yes / yes / no |
 
+The AI crawler groups go before the store's own robots.txt content. After it, a last store group
+without `Allow` or `Disallow`, such as one with only a `Crawl-delay`, would merge with them and take
+their `Disallow: /`.
+
 The `Content-Signal` line goes into the store's first `User-agent: *` group, after its
 `User-agent` lines. A robots.txt without one gets a `User-agent: *` group with only that line;
 crawlers combine every group that names them, so no rule changes. Crawlers with a group of their

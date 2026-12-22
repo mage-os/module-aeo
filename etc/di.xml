@@ -31,7 +31,7 @@
         </arguments>
     </type>
 
-    <!-- AI crawler directives appended to robots.txt -->
+    <!-- AI crawler directives added to robots.txt -->
     <type name="Magento\Robots\Model\Robots">
         <plugin name="mageos_aeo_ai_robots_directives"
                 type="MageOS\Aeo\Plugin\Robots\AppendAiDirectivesPlugin"
