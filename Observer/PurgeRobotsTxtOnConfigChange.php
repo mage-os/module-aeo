@@ -17,7 +17,7 @@ use MageOS\Aeo\Model\Feed\FeedCache;
  *
  * Core caches robots.txt under `robots_<store ID>` (Robots\Block\Data), and only its own Design
  * setting's value model purged it: the old directives were served until the whole page cache was
- * flushed. The two settings are default-scope only, and every store view's robots.txt carries them,
+ * flushed. The settings are default-scope only, and every store view's robots.txt carries them,
  * so every store view's is purged.
  *
  * Only a changed value, or a deleted one, counts, and the purge waits for the commit, as

@@ -9,7 +9,8 @@ use Magento\Store\Model\ScopeInterface;
 
 /**
  * Settings of the answer-engine documents: /llms.txt, /llms-full.txt and /llms.jsonl, where their
- * pre-generated files are stored, and the AI crawler directives appended to robots.txt.
+ * pre-generated files are stored, and the AI crawler directives and content signals appended to
+ * robots.txt.
  *
  * The rest of the SEO settings are MageOS_Seo's Model\Config's; the locale the llms documents show is
  * read there (Config::getLocaleCode()).
@@ -25,6 +26,19 @@ class Config
     public const XML_FEEDS_STORAGE_DIR    = 'mageos_aeo/feeds/storage_dir';
     public const XML_AI_ROBOTS_ENABLED    = 'mageos_aeo/ai_robots/enabled';
     public const XML_AI_ROBOTS_DISALLOWED = 'mageos_aeo/ai_robots/disallowed';
+    public const XML_CONTENT_SIGNAL_ENABLED  = 'mageos_aeo/ai_robots/content_signal_enabled';
+    public const XML_CONTENT_SIGNAL_SEARCH   = 'mageos_aeo/ai_robots/content_signal_search';
+    public const XML_CONTENT_SIGNAL_AI_INPUT = 'mageos_aeo/ai_robots/content_signal_ai_input';
+    public const XML_CONTENT_SIGNAL_AI_TRAIN = 'mageos_aeo/ai_robots/content_signal_ai_train';
+
+    /**
+     * The content signals, in the order robots.txt lists them, by the setting each is read from.
+     */
+    private const CONTENT_SIGNALS = [
+        'search'   => self::XML_CONTENT_SIGNAL_SEARCH,
+        'ai-input' => self::XML_CONTENT_SIGNAL_AI_INPUT,
+        'ai-train' => self::XML_CONTENT_SIGNAL_AI_TRAIN,
+    ];
 
     /**
      * @param ScopeConfigInterface $scopeConfig
@@ -175,5 +189,33 @@ class Config
         }
 
         return array_values(array_filter(array_map('trim', explode(',', $raw))));
+    }
+
+    /**
+     * Check if a Content-Signal line is appended to robots.txt.
+     *
+     * @return bool
+     */
+    public function isContentSignalEnabled(): bool
+    {
+        return (bool) $this->scopeConfig->getValue(self::XML_CONTENT_SIGNAL_ENABLED, ScopeInterface::SCOPE_STORE);
+    }
+
+    /**
+     * Return the content signals that are set, as signal => "yes" or "no".
+     *
+     * @return array<string,string>
+     */
+    public function getContentSignals(): array
+    {
+        $signals = [];
+        foreach (self::CONTENT_SIGNALS as $signal => $path) {
+            $value = $this->scopeConfig->getValue($path, ScopeInterface::SCOPE_STORE);
+            if ($value === 'yes' || $value === 'no') {
+                $signals[$signal] = $value;
+            }
+        }
+
+        return $signals;
     }
 }
