@@ -68,7 +68,10 @@ class AppendAiDirectivesPlugin
      */
     public function afterGetData(Robots $subject, ?string $result): string
     {
-        $result = $result ?? '';
+        $original = $result ?? '';
+        // Crawlers skip a byte order mark only at the start of the file. Further down, it would
+        // hide the store's first line from them.
+        $result = str_starts_with($original, "\u{FEFF}") ? substr($original, 3) : $original;
         $policy = '';
         $signalGroup = '';
         $signal = $this->buildContentSignal();
@@ -88,13 +91,7 @@ class AppendAiDirectivesPlugin
 
         $aiDirectives = $this->buildAiDirectives();
         if ($aiDirectives === '' && $policy === '') {
-            return $result;
-        }
-
-        if (str_starts_with($result, "\u{FEFF}")) {
-            // Crawlers skip a byte order mark only at the start of the file. Further down, it would
-            // hide the store's first line from them.
-            $result = substr($result, 3);
+            return $original;
         }
 
         return implode("\n\n", array_filter([$policy, $aiDirectives, rtrim($result), $signalGroup])) . "\n";

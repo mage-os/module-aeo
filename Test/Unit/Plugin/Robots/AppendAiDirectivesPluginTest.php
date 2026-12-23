@@ -292,6 +292,7 @@ class AppendAiDirectivesPluginTest extends TestCase
         $result = $this->plugin->afterGetData($robots, "\u{FEFF}User-agent: *\nDisallow: /a/\n");
 
         $this->assertStringNotContainsString("\u{FEFF}", $result);
+        $this->assertSame("User-agent: *\nContent-Signal: ai-train=no\nDisallow: /a/\n", $this->afterPolicy($result));
     }
 
     /**
@@ -331,6 +332,9 @@ class AppendAiDirectivesPluginTest extends TestCase
             ],
             'windows line endings and a comment' => [
                 "User-agent: * # everyone\r\nContent-Signal: search=no\r\n",
+            ],
+            'after a byte order mark' => [
+                "\u{FEFF}User-agent: *\nContent-Signal: search=no\n",
             ],
         ];
     }
