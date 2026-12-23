@@ -107,7 +107,7 @@ class PurgeApiCatalogOnConfigChange implements ObserverInterface
      */
     private function watches(string $path): bool
     {
-        return str_starts_with($path, self::PATH_PREFIX) || in_array($path, self::PATHS, true);
+        return str_starts_with($path, self::PATH_PREFIX) || \in_array($path, self::PATHS, true);
     }
 
     /**
