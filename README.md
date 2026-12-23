@@ -91,6 +91,13 @@ crawlers combine every group that names them, so no rule changes. Crawlers with 
 own (the disallowed AI crawlers, or a store's `Googlebot` group) follow that group and do not see
 the signal.
 
+The contentsignals.org policy text goes at the top of robots.txt as comments. It says what yes, no
+and not stated mean, and that a `no` is an express reservation of rights under Article 4 of EU
+Directive 2019/790. Cloudflare released it under
+[CC0](https://blog.cloudflare.com/content-signals-policy/). When the store's `User-agent: *` group
+already has a `Content-Signal` line, the module adds neither the policy text nor a second line, which could
+contradict the first.
+
 Changing the AI crawler settings purges every store view's robots.txt from the page cache, once
 the save is committed; core caches it under `robots_<store ID>`.
 

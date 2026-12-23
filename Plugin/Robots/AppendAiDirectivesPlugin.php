@@ -23,10 +23,32 @@ use MageOS\Aeo\Model\Config\Source\AiBots;
  *
  * Also adds a Content-Signal line (contentsignals.org) to the store's first "User-agent: *" group,
  * or, when it has none, appends one with only that line. Crawlers with a group of their own follow
- * that group and do not see the signal. Disabled by default too.
+ * that group and do not see the signal. The contentsignals.org policy text (CC0) goes at the top of
+ * the file. A robots.txt whose "User-agent: *" group already has a Content-Signal line gets neither, as a
+ * second line could contradict it. Disabled by default too.
  */
 class AppendAiDirectivesPlugin
 {
+    private const CONTENT_SIGNAL_POLICY = [
+        '# As a condition of accessing this website, you agree to abide by the following content signals:',
+        '#',
+        '# (a)  If a content-signal = yes, you may collect content for the corresponding use.',
+        '# (b)  If a content-signal = no, you may not collect content for the corresponding use.',
+        '# (c)  If the website operator does not include a content signal for a corresponding use, the website operator'
+            . ' neither grants nor restricts permission via content signal with respect to the corresponding use.',
+        '#',
+        '# The content signals and their meanings are:',
+        '#',
+        '# search: building a search index and providing search results (e.g., returning hyperlinks and short excerpts'
+            . " from your website's contents).  Search does not include providing AI-generated search summaries.",
+        '# ai-input: inputting content into one or more AI models (e.g., retrieval augmented generation, grounding, or'
+            . ' other real-time taking of content for generative AI search answers).',
+        '# ai-train: training or fine-tuning AI models.',
+        '#',
+        '# ANY RESTRICTIONS EXPRESSED VIA CONTENT SIGNALS ARE EXPRESS RESERVATIONS OF RIGHTS UNDER ARTICLE 4 OF THE'
+            . ' EUROPEAN UNION DIRECTIVE 2019/790 ON COPYRIGHT AND RELATED RIGHTS IN THE DIGITAL SINGLE MARKET.',
+    ];
+
     /**
      * @param Config $aeoConfig
      * @param AiBots $aiBots
@@ -38,7 +60,7 @@ class AppendAiDirectivesPlugin
     }
 
     /**
-     * Add the AI crawler directives before the standard robots.txt content, and the content signal.
+     * Put the content signals policy and the AI crawler directives first, and add the content signal.
      *
      * @param Robots $subject
      * @param string|null $result
@@ -47,9 +69,11 @@ class AppendAiDirectivesPlugin
     public function afterGetData(Robots $subject, ?string $result): string
     {
         $result = $result ?? '';
+        $policy = '';
         $signalGroup = '';
         $signal = $this->buildContentSignal();
-        if ($signal !== '') {
+        if ($signal !== '' && !$this->hasWildcardContentSignal($result)) {
+            $policy = implode("\n", self::CONTENT_SIGNAL_POLICY);
             $withSignal = $this->addToWildcardGroup($result, $signal);
             if ($withSignal === null) {
                 $signalGroup = implode("\n", [
@@ -63,17 +87,17 @@ class AppendAiDirectivesPlugin
         }
 
         $aiDirectives = $this->buildAiDirectives();
-        if ($aiDirectives === '' && $signalGroup === '') {
+        if ($aiDirectives === '' && $policy === '') {
             return $result;
         }
 
-        if ($aiDirectives !== '' && str_starts_with($result, "\u{FEFF}")) {
+        if (str_starts_with($result, "\u{FEFF}")) {
             // Crawlers skip a byte order mark only at the start of the file. Further down, it would
             // hide the store's first line from them.
             $result = substr($result, 3);
         }
 
-        return implode("\n\n", array_filter([$aiDirectives, rtrim($result), $signalGroup])) . "\n";
+        return implode("\n\n", array_filter([$policy, $aiDirectives, rtrim($result), $signalGroup])) . "\n";
     }
 
     /**
@@ -125,6 +149,35 @@ class AppendAiDirectivesPlugin
         }
 
         return $signals === [] ? '' : 'Content-Signal: ' . implode(', ', $signals);
+    }
+
+    /**
+     * Whether a "User-agent: *" group already has a Content-Signal line.
+     *
+     * @param string $robots
+     * @return bool
+     */
+    private function hasWildcardContentSignal(string $robots): bool
+    {
+        $wildcard = false;
+        $inUserAgents = false;
+        foreach (explode("\n", $robots) as $line) {
+            $line = trim(explode('#', $line, 2)[0]);
+            if ($line === '') {
+                continue;
+            }
+            if (preg_match('/^user-agent[ \t]*:[ \t]*(.*)$/i', $line, $match) === 1) {
+                $wildcard = ($inUserAgents && $wildcard) || $match[1] === '*';
+                $inUserAgents = true;
+                continue;
+            }
+            $inUserAgents = false;
+            if ($wildcard && preg_match('/^content-signal[ \t]*:/i', $line) === 1) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
