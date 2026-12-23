@@ -29,6 +29,10 @@ This module was part of [mage-os/module-seo](https://github.com/mage-os-lab/modu
   session, so shared caches can store them. A feed over 0.5 MiB is streamed from its file rather
   than read into memory.
 
+The home page `Link` header is merged with any `Link` header other modules set. A module that
+overwrites the header when the response is sent (for example Yireo LinkPreload 1.4.25) removes
+it, and `/.well-known/api-catalog` itself still works.
+
 `/llms.txt` takes the organization name and description from MageOS_Seo's Organization record —
 **configure it first** under **Marketing → SEO → Organization**, or the documents will be
 incomplete.

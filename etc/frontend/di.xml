@@ -20,9 +20,14 @@
         </arguments>
     </type>
 
-    <type name="Magento\Cms\Controller\Index\Index">
+    <!--
+        sortOrder -10 so it runs before core's built-in page cache plugin on
+        ResultInterface::renderResult stores the response.
+    -->
+    <type name="Magento\Framework\View\Result\Page">
         <plugin name="mageos_aeo_api_catalog_link_header"
-                type="MageOS\Aeo\Plugin\Cms\AddApiCatalogLinkHeader"/>
+                type="MageOS\Aeo\Plugin\Cms\AddApiCatalogLinkHeader"
+                sortOrder="-10"/>
     </type>
 
 </config>
