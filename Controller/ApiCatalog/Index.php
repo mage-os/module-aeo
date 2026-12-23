@@ -8,6 +8,7 @@ use Magento\Framework\App\Action\HttpGetActionInterface;
 use Magento\Framework\App\ResponseInterface;
 use Magento\Framework\Controller\Result\RawFactory;
 use Magento\Framework\Controller\ResultInterface;
+use Magento\Store\Model\Store;
 use Magento\Store\Model\StoreManagerInterface;
 use MageOS\Aeo\Model\ApiCatalog\ApiCatalog;
 use MageOS\Aeo\Model\Config;
@@ -66,7 +67,7 @@ class Index implements HttpGetActionInterface
         $result->setHttpResponseCode(200);
         $result->setHeader('Content-Type', ApiCatalog::CONTENT_TYPE, true);
         $result->setHeader('Cache-Control', FeedCache::CACHE_CONTROL, true);
-        $result->setHeader('X-Magento-Tags', FeedCache::TAG_API_CATALOG, true);
+        $result->setHeader('X-Magento-Tags', FeedCache::TAG_API_CATALOG . ',' . Store::CACHE_TAG, true);
         $result->setHeader('Link', $this->apiCatalog->linkHeader($store), true);
         $result->setContents($body);
 

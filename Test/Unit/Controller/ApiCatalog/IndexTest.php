@@ -8,6 +8,7 @@ use Magento\Framework\Controller\Result\Raw;
 use Magento\Framework\Controller\Result\RawFactory;
 use Magento\Framework\Controller\Result\Redirect;
 use Magento\Store\Api\Data\StoreInterface;
+use Magento\Store\Model\Store;
 use Magento\Store\Model\StoreManagerInterface;
 use MageOS\Aeo\Controller\ApiCatalog\Index;
 use MageOS\Aeo\Model\ApiCatalog\ApiCatalog;
@@ -125,7 +126,7 @@ class IndexTest extends TestCase
         $this->assertSame(200, $this->code);
         $this->assertSame(ApiCatalog::CONTENT_TYPE, $this->headers['Content-Type']);
         $this->assertSame(FeedCache::CACHE_CONTROL, $this->headers['Cache-Control']);
-        $this->assertSame(FeedCache::TAG_API_CATALOG, $this->headers['X-Magento-Tags']);
+        $this->assertSame(FeedCache::TAG_API_CATALOG . ',' . Store::CACHE_TAG, $this->headers['X-Magento-Tags']);
         $this->assertSame(
             '<https://example.test/.well-known/api-catalog>; rel="api-catalog"',
             $this->headers['Link']
