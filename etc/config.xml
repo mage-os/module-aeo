@@ -22,6 +22,9 @@
                 <content_signal_ai_input>yes</content_signal_ai_input>
                 <content_signal_ai_train>no</content_signal_ai_train>
             </ai_robots>
+            <api_catalog>
+                <enabled>0</enabled>
+            </api_catalog>
         </mageos_aeo>
     </default>
 </config>
