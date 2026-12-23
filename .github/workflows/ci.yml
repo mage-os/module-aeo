@@ -39,6 +39,10 @@ jobs:
     uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@v9.5.0 # x-release-please-version
     with:
       matrix: ${{ needs.compute_matrix.outputs.matrix }}
+      # Temporary: 1.4.9 breaks the data fixtures of Magento 2.4.8's integration tests
+      # (colinmollenhour/Cm_Cache_Backend_File#43). Later versions are still installed. Remove this once
+      # one with the fix is released.
+      extra_requirements: 'colinmollenhour/cache-backend-file:!=1.4.9'
     secrets:
       composer_auth: ${{ secrets.COMPOSER_AUTH }}
 
