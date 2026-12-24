@@ -19,8 +19,9 @@ read-only tools for the store view.
   anything else.
 - **What a guest sees.** The product tools ask the store's GraphQL API, from the browser, as an
   anonymous visitor would: products enabled and visible in the store view, at the prices a guest
-  gets. The queries are sent as `GET`, so Varnish or Fastly can answer them like any other GraphQL
-  query.
+  gets. They send no cookies, so a logged-in shopper's agent gets the guest prices too, not those of
+  their customer group. The queries are sent as `GET`, so Varnish or Fastly can answer them like any
+  other GraphQL query.
 - **Grouped products** have a price per item. `price` runs from the cheapest item to the most
   expensive one, in both product tools. Magento's own `price_range` gives the cheapest item's price
   as the maximum too, so the tools read the items' prices instead. An item the store view doesn't
@@ -82,6 +83,10 @@ that isn't a token (base64) is left out. A browser that ships WebMCP without a t
 - The script registers the tools with `document.modelContext.registerTool()` (or
   `navigator.modelContext` in earlier implementations). A registration the browser refuses, e.g.
   under a `Permissions-Policy` that doesn't allow it, is skipped.
+
+On a store behind HTTP Basic authentication, such as a staging site, the browser leaves out that
+login too. The product tools then answer with an HTTP 401 error, unless the web server lets
+`/graphql` through.
 
 To check a store, [isitagentready.com](https://isitagentready.com)'s WebMCP check loads its home page
 in a browser and lists the tools it finds.

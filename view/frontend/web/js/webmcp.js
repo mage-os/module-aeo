@@ -98,6 +98,9 @@
     /**
      * Run a query against the store's GraphQL API, as a GET so shared caches can answer it.
      *
+     * It goes out without the shopper's cookies, so the API answers as it would to any guest. With
+     * them it would answer for their session, e.g. with a customer group's prices.
+     *
      * A product the API couldn't return is null in the result. Any other error fails the call.
      */
     const graphql = async (query, variables, signal) => {
@@ -107,7 +110,7 @@
 
         const response = await fetch(url, {
             headers: { Accept: 'application/json', Store: config.storeCode },
-            credentials: 'same-origin',
+            credentials: 'omit',
             signal
         });
         if (!response.ok) {

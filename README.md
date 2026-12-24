@@ -156,6 +156,9 @@ vendor/bin/phpstan analyse --memory-limit=1G
 vendor/bin/php-cs-fixer fix --dry-run --diff --allow-risky=yes
 vendor/bin/phpcs --standard=phpcs.xml.dist
 XDEBUG_MODE=coverage vendor/bin/infection --threads=4  # gate: minMsi in infection.json5
+
+# The storefront script's tests need Node.js 20 or later, and no packages
+node --test Test/Js/*.test.js
 ```
 
 Integration tests live under `Test/Integration/` and run in CI against a live Magento install via
