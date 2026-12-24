@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace MageOS\Aeo\Test\Integration\Controller;
 
+use Magento\Framework\Module\Manager as ModuleManager;
 use Magento\Store\Model\ScopeInterface;
 use Magento\TestFramework\Fixture\Config;
 use Magento\TestFramework\TestCase\AbstractController;
 use MageOS\Aeo\Model\Config as AeoConfig;
+use MageOS\Aeo\ViewModel\WebMcp;
 
 /**
  * The WebMCP script, with its configuration, and the store view's Origin Trial tokens are in the
@@ -41,7 +43,12 @@ class WebMcpScriptTest extends AbstractController
         preg_match('#data-config="([^"]+)"#', $head, $match);
         $config = json_decode(html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5), true);
         $this->assertSame('default', $config['storeCode'] ?? null);
-        $this->assertStringEndsWith('/graphql', (string) ($config['graphqlUrl'] ?? ''));
+        $this->assertArrayHasKey('graphqlUrl', $config);
+        if ($this->hasCatalogGraphql()) {
+            $this->assertStringEndsWith('/graphql', (string) $config['graphqlUrl']);
+        } else {
+            $this->assertNull($config['graphqlUrl']);
+        }
         $this->assertNotSame('', $config['store']['name'] ?? '');
     }
 
@@ -57,6 +64,23 @@ class WebMcpScriptTest extends AbstractController
 
         $this->assertStringNotContainsString('webmcp.js', $head);
         $this->assertStringNotContainsString('origin-trial', $head);
+    }
+
+    /**
+     * Whether this installation has the catalog's GraphQL modules. Mage-OS's minimal edition doesn't.
+     *
+     * @return bool
+     */
+    private function hasCatalogGraphql(): bool
+    {
+        $moduleManager = $this->_objectManager->get(ModuleManager::class);
+        foreach (WebMcp::CATALOG_GRAPHQL_MODULES as $module) {
+            if (!$moduleManager->isEnabled($module)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
