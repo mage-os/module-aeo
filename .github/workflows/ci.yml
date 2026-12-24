@@ -46,6 +46,13 @@ jobs:
     secrets:
       composer_auth: ${{ secrets.COMPOSER_AUTH }}
 
+  javascript:
+    name: JavaScript tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: node --test Test/Js/*.test.js
+
   infection:
     name: Mutation testing
     if: github.event_name == 'pull_request'

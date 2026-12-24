@@ -13,6 +13,6 @@ return (new PhpCsFixer\Config())
     ])
     ->setFinder(
         (new PhpCsFixer\Finder())
-            ->in(['Api', 'Controller', 'Cron', 'Exception', 'Model', 'Observer', 'Plugin', 'Setup', 'Test'])
+            ->in(['Api', 'Controller', 'Cron', 'Exception', 'Model', 'Observer', 'Plugin', 'Setup', 'Test', 'ViewModel'])
             ->notPath('#/registration\.php$#')
     );
