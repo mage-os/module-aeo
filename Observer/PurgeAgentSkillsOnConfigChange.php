@@ -96,6 +96,6 @@ class PurgeAgentSkillsOnConfigChange implements ObserverInterface
             }
         }
 
-        return in_array($path, self::PATHS, true);
+        return \in_array($path, self::PATHS, true);
     }
 }

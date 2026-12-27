@@ -161,7 +161,7 @@ class AgentSkills
      */
     private function template(string $name): ?string
     {
-        if (!in_array($name, self::NAMES, true)) {
+        if (!\in_array($name, self::NAMES, true)) {
             return null;
         }
 
@@ -204,7 +204,7 @@ class AgentSkills
      */
     private function isServed(Store $store, string $name): bool
     {
-        return in_array($name, self::NAMES, true) && in_array($name, $this->served($store), true);
+        return \in_array($name, self::NAMES, true) && \in_array($name, $this->served($store), true);
     }
 
     /**
@@ -242,7 +242,7 @@ class AgentSkills
         $prefix = 'description: "';
         foreach (explode("\n", $template) as $line) {
             if (str_starts_with($line, $prefix)) {
-                return substr($line, strlen($prefix), -1);
+                return substr($line, \strlen($prefix), -1);
             }
         }
 

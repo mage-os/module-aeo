@@ -109,7 +109,7 @@ class LlmsTxtRouter implements RouterInterface
     private function matchSkill(RequestInterface $request, string $path, string $name): ?ActionInterface
     {
         /** @var \Magento\Framework\App\Request\Http $request */
-        if (!in_array($name, AgentSkills::NAMES, true)) {
+        if (!\in_array($name, AgentSkills::NAMES, true)) {
             return null;
         }
         if ($request->getModuleName() === 'mageos-aeo') {
