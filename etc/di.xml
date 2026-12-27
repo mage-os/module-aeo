@@ -61,8 +61,9 @@
                 <item name="api_catalog" xsi:type="string">.well-known/api-catalog</item>
             </argument>
             <argument name="prefixes" xsi:type="array">
-                <!-- The internal controller URL, which the canonical-path redirect sends back -->
+                <!-- The internal controller URL, and /.well-known/agent-skills/ -->
                 <item name="aeo_front_name" xsi:type="string">mageos-aeo/</item>
+                <item name="agent_skills" xsi:type="string">.well-known/agent-skills/</item>
             </argument>
         </arguments>
     </type>
