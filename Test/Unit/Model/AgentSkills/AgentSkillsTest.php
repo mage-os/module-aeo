@@ -97,6 +97,11 @@ class AgentSkillsTest extends TestCase
         } else {
             $this->scopeConfig->expects($this->never())->method('getValue');
         }
+        $this->scopeConfig->method('isSetFlag')->with(
+            'checkout/options/guest_checkout',
+            ScopeInterface::SCOPE_STORE,
+            7
+        )->willReturn(true);
     }
 
     public function testEverySkillRendersTheStoreAndMatchesTheIndex(): void
@@ -148,10 +153,11 @@ class AgentSkillsTest extends TestCase
         $this->aeoConfig->expects($this->never())->method('isLlmsTxtEnabled');
         $this->scopeConfig = $this->createMock(ScopeConfigInterface::class);
         $this->scopeConfig->expects($this->never())->method('getValue');
+        $this->scopeConfig->method('isSetFlag')->willReturn(false);
         $this->storefrontSettings = $this->createMock(StorefrontSettingsInterface::class);
         $this->storefrontSettings->expects($this->never())->method('getReturnPolicyUrl');
         $skills = $this->skills();
-        $store = $this->store('Shop: "Best"', true, false);
+        $store = $this->store('Shop: "Best"');
         $body = (string) $skills->skill($store, 'catalog-search');
 
         $this->assertSame(
@@ -188,6 +194,7 @@ class AgentSkillsTest extends TestCase
             ScopeInterface::SCOPE_STORE,
             7
         )->willReturn('1');
+        $this->scopeConfig->method('isSetFlag')->willReturn(false);
 
         $body = (string) $this->skills()->skill($this->store('Example Shop'), 'store-information');
 
@@ -208,6 +215,7 @@ class AgentSkillsTest extends TestCase
         $this->aeoConfig->expects($this->once())->method('isLlmsTxtEnabled')->with(7)->willReturn(false);
         $this->scopeConfig = $this->createMock(ScopeConfigInterface::class);
         $this->scopeConfig->expects($this->never())->method('getValue');
+        $this->scopeConfig->method('isSetFlag')->willReturn(false);
 
         $body = (string) $this->skills()->skill($this->store('Example Shop'), 'store-information');
 
@@ -275,6 +283,11 @@ class AgentSkillsTest extends TestCase
         $this->aeoConfig->expects($this->once())->method('isLlmsTxtEnabled')->with(7)->willReturn(true);
         $this->scopeConfig = $this->createMock(ScopeConfigInterface::class);
         $this->scopeConfig->expects($this->never())->method('getValue');
+        $this->scopeConfig->method('isSetFlag')->with(
+            'checkout/options/guest_checkout',
+            ScopeInterface::SCOPE_STORE,
+            '7'
+        )->willReturn(true);
         $this->storefrontSettings = $this->createMock(StorefrontSettingsInterface::class);
         $this->storefrontSettings->expects($this->once())->method('getReturnPolicyUrl')->with(7)->willReturn(null);
         $store = $this->createStub(Store::class);
@@ -291,6 +304,33 @@ class AgentSkillsTest extends TestCase
         );
     }
 
+    public function testGuestCheckoutIsLeftOutWhenTheStoreDoesNotAllowIt(): void
+    {
+        $this->graphQlOn(false);
+        $this->aeoConfig = $this->createMock(Config::class);
+        $this->aeoConfig->expects($this->atLeastOnce())->method('isLlmsTxtEnabled')->willReturn(false);
+        $this->scopeConfig = $this->createMock(ScopeConfigInterface::class);
+        $this->scopeConfig->expects($this->never())->method('getValue');
+        $this->scopeConfig->expects($this->atLeastOnce())->method('isSetFlag')->with(
+            'checkout/options/guest_checkout',
+            ScopeInterface::SCOPE_STORE,
+            7
+        )->willReturn(false);
+        $skills = $this->skills();
+        $store = $this->store('Example Shop');
+        $served = $skills->served($store);
+
+        $this->assertSame(['catalog-search', 'product-details', 'store-information'], $served);
+        $this->assertSame([0, 1, 2], array_keys($served));
+        $index = json_decode((string) $skills->index($store), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame(
+            ['catalog-search', 'product-details', 'store-information'],
+            array_column($index['skills'], 'name')
+        );
+        $this->assertNull($skills->skill($store, 'guest-checkout'));
+        $this->assertNull($skills->description($store, 'guest-checkout'));
+    }
+
     public function testAReturnsPolicyLineIsPresentOnlyWhenTheUrlIsSet(): void
     {
         $this->graphQlOn(false);
@@ -298,6 +338,7 @@ class AgentSkillsTest extends TestCase
         $this->aeoConfig->expects($this->atLeastOnce())->method('isLlmsTxtEnabled')->willReturn(false);
         $this->scopeConfig = $this->createMock(ScopeConfigInterface::class);
         $this->scopeConfig->expects($this->never())->method('getValue');
+        $this->scopeConfig->method('isSetFlag')->willReturn(false);
         $this->storefrontSettings = $this->createMock(StorefrontSettingsInterface::class);
         $this->storefrontSettings->expects($this->once())->method('getReturnPolicyUrl')->with(7)->willReturn(
             'https://shop.example.test/returns'

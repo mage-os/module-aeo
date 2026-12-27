@@ -75,6 +75,7 @@ class PurgeAgentSkillsOnConfigChangeTest extends TestCase
             'secure base url'        => ['web/secure/base_url'],
             'secure base link url'   => ['web/secure/base_link_url'],
             'use store in url'       => ['web/url/use_store'],
+            'guest checkout'         => ['checkout/options/guest_checkout'],
         ];
     }
 

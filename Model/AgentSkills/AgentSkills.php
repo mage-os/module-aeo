@@ -59,7 +59,8 @@ class AgentSkills
     /**
      * The skill names this store view serves.
      *
-     * GraphQL on: all four. Off: store-information, and only when it has a page line.
+     * GraphQL on: all four, without guest-checkout when the store does not allow guest checkout.
+     * Off: store-information, and only when it has a page line.
      *
      * @param Store $store
      * @return string[]
@@ -67,7 +68,9 @@ class AgentSkills
     public function served(Store $store): array
     {
         if ($this->moduleManager->isEnabled('Magento_GraphQl')) {
-            return self::NAMES;
+            return $this->guestCheckoutAllowed($store)
+                ? self::NAMES
+                : array_values(array_diff(self::NAMES, ['guest-checkout']));
         }
         if ($this->storePageLines($store) !== '') {
             return ['store-information'];
@@ -317,5 +320,20 @@ class AgentSkills
             ScopeInterface::SCOPE_STORE,
             $store->getId()
         ) === '1';
+    }
+
+    /**
+     * Whether the store allows guest checkout.
+     *
+     * @param Store $store
+     * @return bool
+     */
+    private function guestCheckoutAllowed(Store $store): bool
+    {
+        return $this->scopeConfig->isSetFlag(
+            'checkout/options/guest_checkout',
+            ScopeInterface::SCOPE_STORE,
+            $store->getId()
+        );
     }
 }

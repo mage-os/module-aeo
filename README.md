@@ -16,7 +16,7 @@ This module was part of [mage-os/module-seo](https://github.com/mage-os-lab/modu
 | `/llms-full.txt` | Extended: the above plus social profiles, full category tree, every FAQ of the selected groups | Off |
 | `/llms.jsonl` | NDJSON, one compact JSON-LD `Product` node per line | Off |
 | `/.well-known/api-catalog` | RFC 9727 linkset of the REST and GraphQL APIs + a `Link: rel="api-catalog"` header on the home page | Off |
-| `/.well-known/agent-skills/` | Skills for search, product details, guest checkout and store information, plus `index.json` | Off |
+| `/.well-known/agent-skills/` | Skills for search, product details, guest checkout (when the store allows it) and store information, plus `index.json` | Off |
 | `robots.txt` additions | `Disallow: /` groups for the AI crawlers you choose, out of 14 known ones | Off |
 | `robots.txt` content signals | A `Content-Signal` line ([contentsignals.org](https://contentsignals.org/)) in the store's `User-agent: *` group: `search`, `ai-input`, `ai-train`, each yes, no or not stated | Off |
 
