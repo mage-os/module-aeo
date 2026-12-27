@@ -17,13 +17,15 @@ Send every request as `POST {{graphql_url}}` with the headers `Content-Type: app
    ```graphql
    mutation ($cartId: String!) {
      addProductsToCart(cartId: $cartId, cartItems: [{ sku: "<sku>", quantity: 1 }]) {
-       cart { total_quantity prices { grand_total { value currency } } }
+       cart { is_virtual total_quantity prices { grand_total { value currency } } }
        user_errors { code message }
      }
    }
    ```
    For a configurable product, use its own SKU and the variant's option `uid`s:
    `{ sku: "<sku>", quantity: 1, selected_options: ["<uid>", "<uid>"] }` (see the `product-details` skill).
+   If `is_virtual` is `true`, the cart has nothing to ship: skip steps 4 and 5, and in step 6 send the billing
+   address itself, `billing_address: { address: { ... } }`, with the same fields as in step 4.
 3. Set the email: `setGuestEmailOnCart(input: { cart_id: $cartId, email: "<email>" }) { cart { email } }`
 4. Set the shipping address and read the shipping methods:
    ```graphql
@@ -50,13 +52,18 @@ Send every request as `POST {{graphql_url}}` with the headers `Content-Type: app
 7. Read the payment methods and the total, then choose one:
    `query { cart(cart_id: "<id>") { available_payment_methods { code title } prices { grand_total { value currency } } } }`
    `setPaymentMethodOnCart(input: { cart_id: $cartId, payment_method: { code: "<code>" } }) { cart { id } }`
-8. Place the order:
+8. Read the store's terms and conditions. An empty list means the store has none:
+   `query { checkoutAgreements { name content checkbox_text mode } }`
+9. Place the order:
    `placeOrder(input: { cart_id: $cartId }) { orderV2 { number } errors { code message } }`
 
 ## Rules
 
 - Place the order only after the shopper has confirmed the items, the total, the address, the shipping
-  method and the payment method.
+  method and the payment method. If step 8 lists terms and conditions, show them to the shopper, and place
+  the order only after the shopper has accepted them.
 - Use only the data the shopper gave. Never make up an email address, a name or an address.
 - Payment methods that need a card form or a redirect cannot be finished here. Then tell the shopper to
   order on {{base_url}}.
+- If step 9 answers `ReCaptcha validation failed`, the order cannot be finished here. Then tell the shopper
+  to order on {{base_url}}.
