@@ -53,7 +53,7 @@ class Skill implements HttpGetActionInterface
         }
 
         $name = $this->request->getParam('name');
-        if (!is_string($name) || $name === '') {
+        if (!\in_array($name, AgentSkills::NAMES, true)) {
             $result->setHttpResponseCode(404);
             $result->setContents('');
             return $result;

@@ -145,6 +145,20 @@ class SkillTest extends TestCase
     {
         $this->name = 'nope';
         $this->built = null;
+        $this->redirect = $this->createMock(CanonicalPathRedirectInterface::class);
+        $this->redirect->expects($this->never())->method('check');
+
+        $this->controller()->execute();
+
+        $this->assertSame(404, $this->code);
+        $this->assertSame('', $this->body);
+    }
+
+    public function testANameWithALineBreakAnswers404AndDoesNotRedirect(): void
+    {
+        $this->name = "store-information\r\nX: y";
+        $this->redirect = $this->createMock(CanonicalPathRedirectInterface::class);
+        $this->redirect->expects($this->never())->method('check');
 
         $this->controller()->execute();
 
