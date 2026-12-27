@@ -17,6 +17,8 @@ query ($sku: String!) {
       __typename
       name
       sku
+      url_key
+      url_suffix
       stock_status
       description { html }
       media_gallery { url label }
@@ -52,3 +54,7 @@ Then look the product up by its SKU as above.
 A `ConfigurableProduct` is bought as one of its `variants`. Pick the variant the shopper wants, check its
 `stock_status`, and keep the `uid` of each of its `attributes`: they are the `selected_options` when the
 product is added to a cart (see the `guest-checkout` skill).
+
+A `BundleProduct`, or a product the cart refuses because a required option is missing, cannot be bought
+with these skills. Send the shopper to its page instead: {{base_url}} followed by its `url_key` and
+`url_suffix`.
