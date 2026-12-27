@@ -86,21 +86,23 @@ class PurgeAgentSkillsOnConfigChangeTest extends TestCase
     {
         $this->feedCache->expects($this->once())->method('purgeTags')->with([FeedCache::TAG_AGENT_SKILLS]);
 
-        $this->observer()->execute($this->event('config_data_save_after', $path, true));
+        $this->observer()->execute($this->event('config_data_save_commit_after', $path, true));
     }
 
     public function testAnUnrelatedPathPurgesNothing(): void
     {
         $this->feedCache->expects($this->never())->method('purgeTags');
 
-        $this->observer()->execute($this->event('config_data_save_after', 'web/cookie/cookie_lifetime', true));
+        $this->observer()->execute($this->event('config_data_save_commit_after', 'web/cookie/cookie_lifetime', true));
     }
 
     public function testAnUnchangedValuePurgesNothing(): void
     {
         $this->feedCache->expects($this->never())->method('purgeTags');
 
-        $this->observer()->execute($this->event('config_data_save_after', 'mageos_aeo/agent_skills/enabled', false));
+        $this->observer()->execute(
+            $this->event('config_data_save_commit_after', 'mageos_aeo/agent_skills/enabled', false)
+        );
     }
 
     public function testADeletionPurgesEvenWhenTheValueModelSaysUnchanged(): void
@@ -115,7 +117,7 @@ class PurgeAgentSkillsOnConfigChangeTest extends TestCase
         $this->transactionLevel = 1;
         $this->feedCache->expects($this->never())->method('purgeTags');
 
-        $this->observer()->execute($this->event('config_data_save_after', 'web/secure/base_url', true));
+        $this->observer()->execute($this->event('config_data_save_commit_after', 'web/secure/base_url', true));
 
         $this->assertCount(1, $this->callbacks);
     }
@@ -123,7 +125,7 @@ class PurgeAgentSkillsOnConfigChangeTest extends TestCase
     public function testANonConfigValuePurgesNothing(): void
     {
         $this->feedCache->expects($this->never())->method('purgeTags');
-        $event = new Event(['name' => 'config_data_save_after', 'data_object' => new \stdClass()]);
+        $event = new Event(['name' => 'config_data_save_commit_after', 'data_object' => new \stdClass()]);
 
         $this->observer()->execute(new Observer(['event' => $event]));
     }
@@ -142,7 +144,7 @@ class PurgeAgentSkillsOnConfigChangeTest extends TestCase
             }
         };
 
-        $this->observer()->execute($this->event('config_data_save_after', $path, true));
+        $this->observer()->execute($this->event('config_data_save_commit_after', $path, true));
     }
 
     public function testNoDatabaseConnectionPurgesImmediately(): void
@@ -153,6 +155,6 @@ class PurgeAgentSkillsOnConfigChangeTest extends TestCase
         $configData->expects($this->never())->method('addCommitCallback');
 
         $observer = new PurgeAgentSkillsOnConfigChange($this->feedCache, $configData);
-        $observer->execute($this->event('config_data_save_after', 'mageos_aeo/llms_txt/enabled', true));
+        $observer->execute($this->event('config_data_save_commit_after', 'mageos_aeo/llms_txt/enabled', true));
     }
 }

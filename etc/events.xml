@@ -100,6 +100,12 @@
                   instance="MageOS\Aeo\Observer\PurgeRobotsTxtOnConfigChange"/>
         <observer name="mageos_aeo_purge_api_catalog_on_config_save"
                   instance="MageOS\Aeo\Observer\PurgeApiCatalogOnConfigChange"/>
+    </event>
+    <!--
+        Some backend models (Contact Us) don't send config_data_save_after, but every saved value
+        sends config_data_save_commit_after.
+    -->
+    <event name="config_data_save_commit_after">
         <observer name="mageos_aeo_purge_agent_skills_on_config_save"
                   instance="MageOS\Aeo\Observer\PurgeAgentSkillsOnConfigChange"/>
     </event>
