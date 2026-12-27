@@ -37,6 +37,7 @@ class PurgeAgentSkillsOnConfigChange implements ObserverInterface
         'web/secure/base_url',
         'web/secure/base_link_url',
         'web/url/use_store',
+        'web/seo/use_rewrites',
         'checkout/options/guest_checkout',
     ];
 
