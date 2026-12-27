@@ -7,6 +7,7 @@ namespace MageOS\Aeo\Test\Unit\Controller\AgentSkills;
 use Magento\Framework\Controller\Result\Raw;
 use Magento\Framework\Controller\Result\RawFactory;
 use Magento\Framework\Controller\Result\Redirect;
+use Magento\Store\Model\Group as StoreGroup;
 use Magento\Store\Model\Store;
 use Magento\Store\Model\StoreManagerInterface;
 use MageOS\Aeo\Controller\AgentSkills\Index;
@@ -122,7 +123,10 @@ class IndexTest extends TestCase
         $this->assertSame(200, $this->code);
         $this->assertSame('application/json', $this->headers['Content-Type']);
         $this->assertSame(FeedCache::CACHE_CONTROL, $this->headers['Cache-Control']);
-        $this->assertSame(FeedCache::TAG_AGENT_SKILLS, $this->headers['X-Magento-Tags']);
+        $this->assertSame(
+            FeedCache::TAG_AGENT_SKILLS . ',' . Store::CACHE_TAG . ',' . StoreGroup::CACHE_TAG,
+            $this->headers['X-Magento-Tags']
+        );
         $this->assertSame('{"skills":[]}', $this->body);
     }
 }

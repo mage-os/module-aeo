@@ -29,7 +29,8 @@ This module was part of [mage-os/module-seo](https://github.com/mage-os-lab/modu
 - **Cacheable** for 24 hours in shared caches and 5 minutes in browsers, and served without a
   session, so shared caches can store them. A feed over 0.5 MiB is streamed from its file rather
   than read into memory.
-- The skills are built on request, cached under one tag and purged when a value they show changes.
+- The skills are built on request, cached and purged when a value they show changes or the store
+  view or store is saved.
 
 The home page `Link` header is merged with any `Link` header other modules set. A module that
 overwrites the header when the response is sent (for example Yireo LinkPreload 1.4.25) removes

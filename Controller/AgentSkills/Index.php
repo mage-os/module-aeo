@@ -8,6 +8,7 @@ use Magento\Framework\App\Action\HttpGetActionInterface;
 use Magento\Framework\App\ResponseInterface;
 use Magento\Framework\Controller\Result\RawFactory;
 use Magento\Framework\Controller\ResultInterface;
+use Magento\Store\Model\Group;
 use Magento\Store\Model\Store;
 use Magento\Store\Model\StoreManagerInterface;
 use MageOS\Aeo\Model\AgentSkills\AgentSkills;
@@ -67,7 +68,8 @@ class Index implements HttpGetActionInterface
         $result->setHttpResponseCode(200);
         $result->setHeader('Content-Type', 'application/json', true);
         $result->setHeader('Cache-Control', FeedCache::CACHE_CONTROL, true);
-        $result->setHeader('X-Magento-Tags', FeedCache::TAG_AGENT_SKILLS, true);
+        $tags = [FeedCache::TAG_AGENT_SKILLS, Store::CACHE_TAG, Group::CACHE_TAG];
+        $result->setHeader('X-Magento-Tags', implode(',', $tags), true);
         $result->setContents($body);
 
         return $result;
