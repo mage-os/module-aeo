@@ -18,7 +18,10 @@ before 2026-10-02. Its history up to then is kept in that repository.
   **Append Content Signals** (AI Crawler robots.txt Directives, default No) adds a
   `Content-Signal` line ([contentsignals.org](https://contentsignals.org/)) to the store's first
   `User-agent: *` group, or, without one, a `User-agent: *` group with only that line at the end of
-  the file. **Search Engines**, **AI Input** and **AI Training** are each Yes, No or Not
+  the file. The contentsignals.org policy text (CC0) goes at the top of the file as comments; it
+  states that a `no` reserves the rights under Article 4 of EU Directive 2019/790. A robots.txt whose
+  `User-agent: *` group already has a `Content-Signal` line gets neither, so two lines cannot contradict each other.
+  **Search Engines**, **AI Input** and **AI Training** are each Yes, No or Not
   Stated (left out); defaults `search=yes, ai-input=yes, ai-train=no`
   (`mageos_aeo/ai_robots/content_signal_*`). Crawlers with a group of their own do not see the
   signal. Like the other settings of the group, a change purges every store view's robots.txt.
