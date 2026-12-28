@@ -20,7 +20,8 @@
         "magento/module-remote-storage": "*",
         "magento/module-robots": "*",
         "magento/module-sitemap": "*",
-        "magento/module-store": "*"
+        "magento/module-store": "*",
+        "magento/module-theme": "*"
     },
     "require-dev": {
         "bitexpert/phpstan-magento": "^0.42",

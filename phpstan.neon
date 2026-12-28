@@ -15,6 +15,7 @@ parameters:
         - Plugin
         - Setup
         - Test
+        - ViewModel
     treatPhpDocTypesAsCertain: false
     parallel:
         maximumNumberOfProcesses: 1

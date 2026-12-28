@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!--
+    WebMCP tools for browser agents, on every storefront page while Register WebMCP Tools is on for
+    the store view. The block only shows store-view data, so it stays in the full page cache: no
+    cacheable="false".
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="head.additional">
+            <block name="mageos_aeo.webmcp"
+                   template="MageOS_Aeo::webmcp.phtml"
+                   ifconfig="mageos_aeo/webmcp/enabled">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">MageOS\Aeo\ViewModel\WebMcp</argument>
+                </arguments>
+            </block>
+        </referenceBlock>
+    </body>
+</page>

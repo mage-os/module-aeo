@@ -31,6 +31,9 @@ class Config
     public const XML_CONTENT_SIGNAL_AI_INPUT = 'mageos_aeo/ai_robots/content_signal_ai_input';
     public const XML_CONTENT_SIGNAL_AI_TRAIN = 'mageos_aeo/ai_robots/content_signal_ai_train';
     public const XML_API_CATALOG_ENABLED     = 'mageos_aeo/api_catalog/enabled';
+    /** Read by the layout's ifconfig (view/frontend/layout/default.xml), which is the switch. */
+    public const XML_WEBMCP_ENABLED       = 'mageos_aeo/webmcp/enabled';
+    public const XML_WEBMCP_TRIAL_TOKENS  = 'mageos_aeo/webmcp/origin_trial_tokens';
 
     /**
      * The content signals, in the order robots.txt lists them, by the setting each is read from.
@@ -233,5 +236,30 @@ class Config
         }
 
         return $signals;
+    }
+
+    /**
+     * Return the browser Origin Trial tokens the storefront sends, in order and without repeats.
+     *
+     * One token per line. A line that isn't a token (a token is base64, so only letters, digits,
+     * "+", "/" and "=") is skipped rather than sent, as the browser would reject it anyway.
+     *
+     * @param int|string|null $storeId
+     * @return string[]
+     */
+    public function getWebMcpOriginTrialTokens(int|string|null $storeId = null): array
+    {
+        $raw = (string) $this->scopeConfig->getValue(
+            self::XML_WEBMCP_TRIAL_TOKENS,
+            ScopeInterface::SCOPE_STORE,
+            $storeId
+        );
+
+        $tokens = array_filter(
+            array_map('trim', preg_split('/\R/', $raw) ?: []),
+            static fn (string $token): bool => preg_match('#^[A-Za-z0-9+/]+={0,2}$#', $token) === 1
+        );
+
+        return array_values(array_unique($tokens));
     }
 }

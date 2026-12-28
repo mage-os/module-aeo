@@ -1,0 +1,21 @@
+<?php
+/**
+ * The Origin Trial tokens, and the script that registers the store's WebMCP tools.
+ *
+ * The script is a static file that reads its settings from its own data-config attribute, so the
+ * page needs no inline script and this works under a strict Content Security Policy, on Luma and on
+ * Hyvä alike.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+/** @var \MageOS\Aeo\ViewModel\WebMcp $viewModel */
+$viewModel = $block->getData('view_model');
+?>
+<?php foreach ($viewModel->getOriginTrialTokens() as $token): ?>
+<meta http-equiv="origin-trial" content="<?= $escaper->escapeHtmlAttr($token) ?>">
+<?php endforeach; ?>
+<script src="<?= $escaper->escapeUrl($block->getViewFileUrl('MageOS_Aeo::js/webmcp.js')) ?>"
+        data-config="<?= $escaper->escapeHtmlAttr($viewModel->getScriptConfigJson()) ?>"
+        defer></script>
